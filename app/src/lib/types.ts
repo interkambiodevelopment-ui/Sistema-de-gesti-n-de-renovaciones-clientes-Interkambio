@@ -1,0 +1,124 @@
+export type Rol = 'administrador' | 'operador'
+export type TipoServicio = 'dominio' | 'hosting' | 'antivirus' | 'mantenimiento' | 'infraestructura'
+export type EstadoServicio = 'activo' | 'cancelado'
+export type EstadoGestion = 'sin_contactar' | 'contactado' | 'cotizado' | 'renovado' | 'no_renovo'
+export type Moneda = 'PEN' | 'USD'
+export type Nivel = 'vigente' | 'por_avisar' | 'proximo' | 'urgente' | 'critico' | 'vencido' | 'cancelado'
+
+export interface Perfil {
+  id: string
+  nombre: string
+  correo: string
+  rol: Rol
+  activo: boolean
+  creado_en: string
+}
+
+export interface Cliente {
+  id: string
+  razon_social: string
+  ruc: string | null
+  contacto: string | null
+  correo: string | null
+  telefono: string | null
+  notas: string | null
+  creado_en: string
+  actualizado_en: string
+}
+
+/** Campos propios de cada tipo de servicio, guardados en `servicios.detalle`. */
+export interface DetalleServicio {
+  servidor?: string
+  plan?: string
+  clave?: string
+  contrato?: string
+  sla?: string
+  equipos?: string
+  alcance?: string
+}
+
+export interface Servicio {
+  id: string
+  cliente_id: string
+  tipo: TipoServicio
+  nombre: string
+  proveedor: string | null
+  fecha_inicio: string | null
+  fecha_vencimiento: string
+  periodo_meses: number
+  costo: number | null
+  moneda: Moneda
+  cantidad: number | null
+  detalle: DetalleServicio
+  responsable_id: string | null
+  estado: EstadoServicio
+  gestion: EstadoGestion
+  motivo_cancelacion: string | null
+}
+
+/** Fila de la vista `v_servicios` (días y nivel calculados en hora de Lima). */
+export interface ServicioVista extends Servicio {
+  cliente: string
+  cliente_contacto: string | null
+  cliente_correo: string | null
+  cliente_telefono: string | null
+  responsable: string | null
+  dias_restantes: number
+  umbrales: number[]
+  nivel: Nivel
+  creado_en: string
+  actualizado_en: string
+}
+
+export interface Renovacion {
+  id: string
+  servicio_id: string
+  fecha: string
+  vencimiento_anterior: string
+  vencimiento_nuevo: string
+  monto: number | null
+  moneda: Moneda
+  nota: string | null
+  registrado_por: string | null
+  registrado_en: string
+}
+
+export interface AlertaEnviada {
+  id: string
+  servicio_id: string
+  vencimiento: string
+  umbral: number
+  canal: 'correo' | 'whatsapp' | 'pantalla' | 'manual'
+  destinatario: string
+  enviado_por: string | null
+  enviado_en: string
+}
+
+export interface ConfiguracionAlerta {
+  tipo: TipoServicio
+  umbrales: number[]
+}
+
+export interface PlantillaMensaje {
+  nivel: Exclude<Nivel, 'vigente' | 'cancelado'>
+  asunto: string
+  cuerpo: string
+}
+
+export interface Ajustes {
+  id: 1
+  copia_correos: string[]
+  remitente: string | null
+  resumen_admin_dias: number
+}
+
+export interface RegistroAuditoria {
+  id: number
+  tabla: string
+  registro_id: string | null
+  accion: 'INSERT' | 'UPDATE' | 'DELETE'
+  usuario_id: string | null
+  datos_anteriores: Record<string, unknown> | null
+  datos_nuevos: Record<string, unknown> | null
+  fecha: string
+}
