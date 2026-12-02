@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { etiquetaTipo, MONEDAS } from '../lib/catalogos'
+import { enlaceCorreo, enlaceWhatsapp, numeroWhatsapp } from '../lib/enlaces'
 import { formatoFecha, sumarMeses } from '../lib/fechas'
 import { aplicarPlantilla } from '../lib/plantillas'
 import { mensajeError, supabase } from '../lib/supabase'
@@ -33,8 +34,8 @@ export function RenovarForm({ servicio, onListo, onCancelar }: { servicio: Servi
 
   return (
     <form onSubmit={guardar} className="space-y-4">
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        <strong className="text-neutral-900 dark:text-neutral-100">{servicio.nombre}</strong> · {servicio.cliente}
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        <strong className="text-slate-900 dark:text-slate-100">{servicio.nombre}</strong> · {servicio.cliente}
         <br />
         Vencimiento actual: {formatoFecha(servicio.fecha_vencimiento)} · Periodo: {servicio.periodo_meses} meses
       </p>
@@ -92,8 +93,8 @@ export function CancelarForm({ servicio, onListo, onCancelar }: { servicio: Serv
 
   return (
     <form onSubmit={guardar} className="space-y-4">
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        El servicio <strong className="text-neutral-900 dark:text-neutral-100">{servicio.nombre}</strong> ({etiquetaTipo(servicio.tipo)}) de {servicio.cliente} dejará de generar alertas. El historial se conserva.
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        El servicio <strong className="text-slate-900 dark:text-slate-100">{servicio.nombre}</strong> ({etiquetaTipo(servicio.tipo)}) de {servicio.cliente} dejará de generar alertas. El historial se conserva.
       </p>
       <Campo etiqueta="Motivo">
         <AreaTexto rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} required placeholder="Ej.: el cliente migró a otro proveedor" />
@@ -122,9 +123,12 @@ export function MensajeSugerido({
   onAvisado?: () => void
 }) {
   const [copiado, setCopiado] = useState(false)
-  if (!plantilla) return <p className="text-sm text-neutral-500">No hay plantilla para este nivel.</p>
+  if (!plantilla) return <p className="text-sm text-slate-500">No hay plantilla para este nivel.</p>
   const asunto = aplicarPlantilla(plantilla.asunto, servicio)
   const cuerpo = aplicarPlantilla(plantilla.cuerpo, servicio)
+
+  const correo = servicio.cliente_correo?.trim() || null
+  const whatsapp = numeroWhatsapp(servicio.cliente_telefono)
 
   async function copiar() {
     await navigator.clipboard.writeText(`${asunto}\n\n${cuerpo}`)
@@ -132,20 +136,44 @@ export function MensajeSugerido({
     setTimeout(() => setCopiado(false), 2000)
   }
 
+  const claseEnlace =
+    'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
+
   return (
     <div className="space-y-3">
-      <div className="rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm dark:border-neutral-700 dark:bg-neutral-800">
+      <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800">
         <p className="mb-2 font-semibold">{asunto}</p>
-        <p className="whitespace-pre-line text-neutral-700 dark:text-neutral-300">{cuerpo}</p>
+        <p className="whitespace-pre-line text-slate-700 dark:text-slate-300">{cuerpo}</p>
       </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        {onAvisado && (
-          <Boton variante="secundario" onClick={onAvisado}>
-            Marcar como avisado
-          </Boton>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        {correo ? (
+          <a href={enlaceCorreo(correo, asunto, cuerpo)} className={`${claseEnlace} bg-blue-600 hover:bg-blue-700`}>
+            ✉️ Abrir en correo
+          </a>
+        ) : (
+          <span className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-center text-xs text-slate-500 dark:border-slate-600">Sin correo registrado</span>
         )}
-        <Boton onClick={copiar}>{copiado ? '¡Copiado!' : 'Copiar mensaje'}</Boton>
+        {whatsapp ? (
+          <a href={enlaceWhatsapp(whatsapp, `${asunto}\n\n${cuerpo}`)} target="_blank" rel="noopener noreferrer" className={`${claseEnlace} bg-green-600 hover:bg-green-700`}>
+            💬 Enviar por WhatsApp
+          </a>
+        ) : (
+          <span className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-center text-xs text-slate-500 dark:border-slate-600">
+            {servicio.cliente_telefono ? 'El teléfono no es un celular válido' : 'Sin celular registrado'}
+          </span>
+        )}
+        <Boton variante="secundario" onClick={copiar}>
+          {copiado ? '¡Copiado!' : '📋 Copiar mensaje'}
+        </Boton>
       </div>
+
+      {onAvisado && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+          <p className="text-xs text-slate-500">Después de enviarlo, márcalo para que quede en el historial.</p>
+          <Boton onClick={onAvisado}>Marcar como avisado</Boton>
+        </div>
+      )}
     </div>
   )
 }

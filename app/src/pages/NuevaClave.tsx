@@ -23,11 +23,11 @@ export function NuevaClave() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-neutral-50 px-4 dark:bg-neutral-950">
-      <form onSubmit={guardar} className="w-full max-w-sm space-y-4 rounded-lg border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-blue-50 via-slate-50 to-sky-100 px-4 dark:from-slate-950 dark:via-slate-950 dark:to-blue-950">
+      <form onSubmit={guardar} className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-200/80 bg-white p-8 shadow-xl shadow-blue-900/5 dark:border-slate-800 dark:bg-slate-900">
         <div>
           <p className="text-lg font-bold text-blue-800 dark:text-blue-300">Define tu contraseña</p>
-          {perfil && <p className="text-sm text-neutral-600 dark:text-neutral-400">{perfil.correo}</p>}
+          {perfil && <p className="text-sm text-slate-600 dark:text-slate-400">{perfil.correo}</p>}
         </div>
         <Campo etiqueta="Nueva contraseña" ayuda="Mínimo 8 caracteres.">
           <Entrada type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} required />

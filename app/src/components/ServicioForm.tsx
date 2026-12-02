@@ -148,7 +148,7 @@ export function ServicioForm({ servicio, clienteIdInicial, clientes, perfiles, o
         ))}
       </div>
 
-      <fieldset className="grid gap-4 border-t border-neutral-200 pt-4 sm:grid-cols-3 dark:border-neutral-700">
+      <fieldset className="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-3 dark:border-slate-700">
         <Campo etiqueta="Inicio de vigencia">
           <Entrada type="date" value={fechaInicio ?? ''} onChange={(e) => setFechaInicio(e.target.value)} />
         </Campo>
