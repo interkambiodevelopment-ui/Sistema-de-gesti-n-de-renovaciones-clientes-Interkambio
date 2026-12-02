@@ -27,7 +27,7 @@ const CANAL: Record<AlertaEnviada['canal'], string> = { correo: 'Correo', whatsa
 function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-neutral-500">{etiqueta}</dt>
+      <dt className="text-xs text-slate-500">{etiqueta}</dt>
       <dd className="mt-0.5 text-sm">{children || '—'}</dd>
     </div>
   )
@@ -140,7 +140,7 @@ export function ServicioDetalle() {
 
   return (
     <div className="space-y-4">
-      <nav className="text-sm text-neutral-500">
+      <nav className="text-sm text-slate-500">
         <Link to="/servicios" className="hover:underline">
           Servicios
         </Link>{' '}
@@ -153,7 +153,7 @@ export function ServicioDetalle() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">{s.nombre}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-slate-500">
             {etiquetaTipo(s.tipo)} · {s.cliente}
           </p>
         </div>
@@ -208,7 +208,7 @@ export function ServicioDetalle() {
               </Dato>
             ))}
             {s.estado === 'cancelado' && (
-              <div className="col-span-full rounded-md bg-neutral-100 p-3 text-sm dark:bg-neutral-800">
+              <div className="col-span-full rounded-md bg-slate-100 p-3 text-sm dark:bg-slate-800">
                 <strong>Cancelado.</strong> Motivo: {s.motivo_cancelacion}
               </div>
             )}
@@ -223,7 +223,7 @@ export function ServicioDetalle() {
             <Dato etiqueta="Teléfono">{s.cliente_telefono}</Dato>
           </dl>
           {tieneAlerta && (
-            <p className="mt-4 rounded-md border border-neutral-200 p-2 text-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+            <p className="mt-4 rounded-md border border-slate-200 p-2 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400">
               Acción esperada: <strong>{NIVELES[s.nivel].accion}</strong>
             </p>
           )}
@@ -231,11 +231,11 @@ export function ServicioDetalle() {
       </div>
 
       <Tarjeta>
-        <h2 className="border-b border-neutral-200 px-4 py-3 font-semibold dark:border-neutral-700">Historial de renovaciones</h2>
+        <h2 className="border-b border-slate-200 px-4 py-3 font-semibold dark:border-slate-700">Historial de renovaciones</h2>
         {renovaciones.datos?.length ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase text-neutral-500">
+              <thead className="text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">Fecha</th>
                   <th className="px-4 py-2 font-medium">Vencimiento</th>
@@ -245,7 +245,7 @@ export function ServicioDetalle() {
                   {esAdmin && <th />}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {renovaciones.datos.map((r) => (
                   <tr key={r.id}>
                     <td className="px-4 py-2 tabular-nums">{formatoFecha(r.fecha)}</td>
@@ -253,7 +253,7 @@ export function ServicioDetalle() {
                       {formatoFecha(r.vencimiento_anterior)} → <strong>{formatoFecha(r.vencimiento_nuevo)}</strong>
                     </td>
                     <td className="px-4 py-2 text-right tabular-nums">{formatoMonto(r.monto, r.moneda)}</td>
-                    <td className="px-4 py-2 text-neutral-600 dark:text-neutral-400">{r.nota}</td>
+                    <td className="px-4 py-2 text-slate-600 dark:text-slate-400">{r.nota}</td>
                     <td className="px-4 py-2">{nombrePerfil(r.registrado_por)}</td>
                     {esAdmin && (
                       <td className="px-4 py-2 text-right">
@@ -274,15 +274,15 @@ export function ServicioDetalle() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Tarjeta>
-          <h2 className="border-b border-neutral-200 px-4 py-3 font-semibold dark:border-neutral-700">Avisos registrados</h2>
+          <h2 className="border-b border-slate-200 px-4 py-3 font-semibold dark:border-slate-700">Avisos registrados</h2>
           {alertas.datos?.length ? (
-            <ul className="divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
+            <ul className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
               {alertas.datos.map((a) => (
                 <li key={a.id} className="flex justify-between gap-3 px-4 py-2">
                   <span>
                     {a.umbral === -1 ? 'Vencido' : a.umbral === 0 ? 'Día del vencimiento' : `${a.umbral} días`} · {CANAL[a.canal]} · {a.destinatario}
                   </span>
-                  <span className="whitespace-nowrap text-xs text-neutral-500">{formatoFechaHora(a.enviado_en)}</span>
+                  <span className="whitespace-nowrap text-xs text-slate-500">{formatoFechaHora(a.enviado_en)}</span>
                 </li>
               ))}
             </ul>
@@ -292,15 +292,15 @@ export function ServicioDetalle() {
         </Tarjeta>
 
         <Tarjeta>
-          <h2 className="border-b border-neutral-200 px-4 py-3 font-semibold dark:border-neutral-700">Historial de cambios</h2>
+          <h2 className="border-b border-slate-200 px-4 py-3 font-semibold dark:border-slate-700">Historial de cambios</h2>
           {auditoria.datos?.length ? (
-            <ul className="max-h-72 divide-y divide-neutral-100 overflow-y-auto text-sm dark:divide-neutral-800">
+            <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto text-sm dark:divide-slate-800">
               {auditoria.datos.map((r) => (
                 <li key={r.id} className="px-4 py-2">
                   <p>
                     <strong>{nombrePerfil(r.usuario_id)}</strong> · {resumenCambios(r)}
                   </p>
-                  <p className="text-xs text-neutral-500">{formatoFechaHora(r.fecha)}</p>
+                  <p className="text-xs text-slate-500">{formatoFechaHora(r.fecha)}</p>
                 </li>
               ))}
             </ul>

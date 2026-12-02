@@ -103,17 +103,17 @@ export function Servicios() {
               </option>
             ))}
           </Selector>
-          <label className="flex items-center gap-1 text-xs text-neutral-500">
+          <label className="flex items-center gap-1 text-xs text-slate-500">
             Desde
             <Entrada type="date" value={filtros.desde} onChange={(e) => setFiltro('desde', e.target.value)} />
           </label>
-          <label className="flex items-center gap-1 text-xs text-neutral-500">
+          <label className="flex items-center gap-1 text-xs text-slate-500">
             Hasta
             <Entrada type="date" value={filtros.hasta} onChange={(e) => setFiltro('hasta', e.target.value)} />
           </label>
         </div>
         {hayFiltros && (
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
             {filtros.dias && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-800 dark:bg-blue-950 dark:text-blue-200">{ETIQUETA_DIAS[filtros.dias] ?? filtros.dias}</span>}
             <span>
               {filtrados.length} de {servicios.datos?.length ?? 0} servicios

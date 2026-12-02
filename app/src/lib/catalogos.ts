@@ -41,8 +41,8 @@ export const NIVELES: Record<Nivel, InfoNivel> = {
   vencido: {
     etiqueta: 'Vencido',
     color: 'Negro',
-    badge: 'bg-neutral-900 text-white border-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 dark:border-neutral-100',
-    punto: 'bg-neutral-900 dark:bg-neutral-100',
+    badge: 'bg-slate-900 text-white border-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-100',
+    punto: 'bg-slate-900 dark:bg-slate-100',
     accion: 'Escalar o marcar como no renovado',
     orden: 0,
   },
@@ -89,8 +89,8 @@ export const NIVELES: Record<Nivel, InfoNivel> = {
   cancelado: {
     etiqueta: 'Cancelado',
     color: 'Gris',
-    badge: 'bg-neutral-100 text-neutral-500 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700',
-    punto: 'bg-neutral-400',
+    badge: 'bg-slate-100 text-slate-500 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
+    punto: 'bg-slate-400',
     accion: 'Ninguna',
     orden: 6,
   },

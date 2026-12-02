@@ -19,7 +19,7 @@ export function TablaServicios({ servicios, onRenovar, ocultarCliente }: Props) 
       {/* Tabla (laptop) */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-700">
+          <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700">
             <tr>
               <th className="py-2 pl-4 pr-3 font-medium">Estado</th>
               <th className="px-3 py-2 font-medium">Servicio</th>
@@ -31,18 +31,18 @@ export function TablaServicios({ servicios, onRenovar, ocultarCliente }: Props) 
               <th className="py-2 pl-3 pr-4" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {servicios.map((s) => (
-              <tr key={s.id} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+              <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                 <td className="relative py-2.5 pl-4 pr-3">
                   <span className={`absolute inset-y-1 left-0 w-1 rounded-r ${NIVELES[s.nivel].punto}`} aria-hidden="true" />
                   <EstadoVencimiento nivel={s.nivel} dias={s.dias_restantes} />
                 </td>
                 <td className="px-3 py-2.5">
-                  <Link to={`/servicios/${s.id}`} className="font-medium text-neutral-900 hover:text-blue-700 hover:underline dark:text-neutral-100 dark:hover:text-blue-300">
+                  <Link to={`/servicios/${s.id}`} className="font-medium text-slate-900 hover:text-blue-700 hover:underline dark:text-slate-100 dark:hover:text-blue-300">
                     {s.nombre}
                   </Link>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-slate-500">
                     {etiquetaTipo(s.tipo)}
                     {s.proveedor ? ` · ${s.proveedor}` : ''}
                   </p>
@@ -56,8 +56,8 @@ export function TablaServicios({ servicios, onRenovar, ocultarCliente }: Props) 
                 )}
                 <td className="px-3 py-2.5 tabular-nums">{formatoFecha(s.fecha_vencimiento)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{formatoMonto(s.costo, s.moneda)}</td>
-                <td className="px-3 py-2.5 text-neutral-700 dark:text-neutral-300">{s.responsable ?? <span className="text-neutral-400">Sin asignar</span>}</td>
-                <td className="px-3 py-2.5 text-neutral-700 dark:text-neutral-300">{etiquetaGestion(s.gestion)}</td>
+                <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{s.responsable ?? <span className="text-slate-400">Sin asignar</span>}</td>
+                <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{etiquetaGestion(s.gestion)}</td>
                 <td className="py-2.5 pl-3 pr-4 text-right">
                   {s.estado === 'activo' && (
                     <Boton variante="secundario" className="px-2.5 py-1 text-xs" onClick={() => onRenovar(s)}>
@@ -72,7 +72,7 @@ export function TablaServicios({ servicios, onRenovar, ocultarCliente }: Props) 
       </div>
 
       {/* Tarjetas (celular) */}
-      <ul className="divide-y divide-neutral-100 md:hidden dark:divide-neutral-800">
+      <ul className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
         {servicios.map((s) => (
           <li key={s.id} className="relative flex items-start gap-3 py-3 pl-4 pr-3">
             <span className={`absolute inset-y-2 left-0 w-1 rounded-r ${NIVELES[s.nivel].punto}`} aria-hidden="true" />
@@ -80,11 +80,11 @@ export function TablaServicios({ servicios, onRenovar, ocultarCliente }: Props) 
               <Link to={`/servicios/${s.id}`} className="block truncate font-medium">
                 {s.nombre}
               </Link>
-              <p className="truncate text-xs text-neutral-500">
+              <p className="truncate text-xs text-slate-500">
                 {etiquetaTipo(s.tipo)}
                 {!ocultarCliente && ` · ${s.cliente}`}
               </p>
-              <p className="mt-1 text-xs tabular-nums text-neutral-600 dark:text-neutral-400">
+              <p className="mt-1 text-xs tabular-nums text-slate-600 dark:text-slate-400">
                 Vence {formatoFecha(s.fecha_vencimiento)} · {formatoMonto(s.costo, s.moneda)}
               </p>
             </div>

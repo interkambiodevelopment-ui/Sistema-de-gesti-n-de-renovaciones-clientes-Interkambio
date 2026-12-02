@@ -54,6 +54,7 @@ export interface Servicio {
   estado: EstadoServicio
   gestion: EstadoGestion
   motivo_cancelacion: string | null
+  cancelado_en?: string | null
 }
 
 /** Fila de la vista `v_servicios` (días y nivel calculados en hora de Lima). */
@@ -110,6 +111,37 @@ export interface Ajustes {
   copia_correos: string[]
   remitente: string | null
   resumen_admin_dias: number
+  modo_envio: 'prueba' | 'correo'
+  /** Sin uso desde que existe `destinatarios`. */
+  avisar_clientes: boolean
+  /** A quién se avisa en cada nivel. */
+  destinatarios: Partial<Record<NivelAviso, RolDestinatario[]>>
+}
+
+export type NivelAviso = 'por_avisar' | 'proximo' | 'urgente' | 'critico' | 'vencido'
+export type RolDestinatario = 'responsable' | 'administrador' | 'cliente'
+
+export interface AlertaSimulada {
+  id: string
+  servicio_id: string
+  vencimiento: string
+  umbral: number
+  destinatario: string
+  rol: 'responsable' | 'cliente' | 'administrador'
+  asunto: string
+  simulado_en: string
+}
+
+export interface Revision {
+  id: string
+  fecha: string
+  ejecutada_en: string
+  modo: 'prueba' | 'correo'
+  origen: 'cron' | 'manual'
+  disparada_por: string | null
+  avisos: number
+  resumen_enviado: boolean
+  errores: string[]
 }
 
 export interface RegistroAuditoria {

@@ -13,13 +13,13 @@ import type { ServicioVista } from '../lib/types'
 function Indicador({ titulo, valor, detalle, a }: { titulo: string; valor: string | number; detalle?: string; a?: string }) {
   const contenido = (
     <>
-      <p className="text-xs font-medium text-neutral-500">{titulo}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">{valor}</p>
-      {detalle && <p className="mt-0.5 text-xs text-neutral-500">{detalle}</p>}
+      <p className="text-xs font-medium text-slate-500">{titulo}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{valor}</p>
+      {detalle && <p className="mt-0.5 text-xs text-slate-500">{detalle}</p>}
     </>
   )
   return a ? (
-    <Link to={a} className="block rounded-lg border border-neutral-200 bg-white p-4 hover:border-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-blue-600">
+    <Link to={a} className="block rounded-lg border border-slate-200 bg-white p-4 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-600">
       {contenido}
     </Link>
   ) : (
@@ -33,7 +33,7 @@ function GraficoMeses({ datos }: { datos: { mes: string; cantidad: number }[] })
   const [activo, setActivo] = useState<number | null>(null)
   return (
     <div>
-      <div className="relative flex h-40 items-end gap-[2px] border-b border-neutral-300 dark:border-neutral-600" role="img" aria-label={datos.map((d) => `${etiquetaMes(d.mes)}: ${d.cantidad}`).join(', ')}>
+      <div className="relative flex h-40 items-end gap-[2px] border-b border-slate-300 dark:border-slate-600" role="img" aria-label={datos.map((d) => `${etiquetaMes(d.mes)}: ${d.cantidad}`).join(', ')}>
         {datos.map((d, i) => (
           <div
             key={d.mes}
@@ -46,7 +46,7 @@ function GraficoMeses({ datos }: { datos: { mes: string; cantidad: number }[] })
               style={{ height: d.cantidad ? `${(d.cantidad / max) * 100}%` : '0' }}
             />
             {activo === i && (
-              <div className="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs shadow-md dark:border-neutral-700 dark:bg-neutral-800">
+              <div className="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-1 text-xs shadow-md dark:border-slate-700 dark:bg-slate-800">
                 <span className="font-medium">{etiquetaMes(d.mes)}</span>: {d.cantidad} {d.cantidad === 1 ? 'servicio' : 'servicios'}
               </div>
             )}
@@ -55,7 +55,7 @@ function GraficoMeses({ datos }: { datos: { mes: string; cantidad: number }[] })
       </div>
       <div className="mt-1 flex gap-[2px]">
         {datos.map((d, i) => (
-          <span key={d.mes} className="flex-1 text-center text-[10px] text-neutral-500">
+          <span key={d.mes} className="flex-1 text-center text-[10px] text-slate-500">
             {i % 2 === 0 || datos.length <= 6 ? etiquetaMes(d.mes).split(' ')[0] : ''}
           </span>
         ))}
@@ -96,7 +96,7 @@ export function Panel() {
         <Indicador titulo="Vencen en 30 días" valor={ind.vencenEn[30]} a="/servicios?dias=30" />
         <Indicador titulo="Vencen en 60 días" valor={ind.vencenEn[60]} a="/servicios?dias=60" />
         <Tarjeta className="col-span-2 p-4 lg:col-span-1">
-          <p className="text-xs font-medium text-neutral-500">Monto por renovar (30 días)</p>
+          <p className="text-xs font-medium text-slate-500">Monto por renovar (30 días)</p>
           {montos.length ? (
             montos.map((m) => (
               <p key={m} className="mt-1 text-lg font-semibold tabular-nums leading-tight">
@@ -111,7 +111,7 @@ export function Panel() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Tarjeta className="lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
             <h2 className="font-semibold">Alertas activas</h2>
             <div className="flex flex-wrap gap-1.5">
               {NIVELES_CON_ALERTA.map((n) => (
@@ -123,7 +123,7 @@ export function Panel() {
           </div>
           <TablaServicios servicios={conAlerta.slice(0, 10)} onRenovar={setRenovando} />
           {conAlerta.length > 10 && (
-            <Link to="/alertas" className="block border-t border-neutral-200 px-4 py-2 text-center text-sm text-blue-700 hover:underline dark:border-neutral-700 dark:text-blue-300">
+            <Link to="/alertas" className="block border-t border-slate-200 px-4 py-2 text-center text-sm text-blue-700 hover:underline dark:border-slate-700 dark:text-blue-300">
               Ver las {conAlerta.length} alertas
             </Link>
           )}
@@ -131,7 +131,7 @@ export function Panel() {
 
         <Tarjeta className="p-4">
           <h2 className="font-semibold">Vencimientos por mes</h2>
-          <p className="mb-4 text-xs text-neutral-500">Servicios activos, próximos 12 meses</p>
+          <p className="mb-4 text-xs text-slate-500">Servicios activos, próximos 12 meses</p>
           <GraficoMeses datos={porMes} />
           <table className="mt-4 w-full text-xs">
             <caption className="sr-only">Vencimientos por mes</caption>
@@ -140,8 +140,8 @@ export function Panel() {
                 .filter((d) => d.cantidad > 0)
                 .slice(0, 6)
                 .map((d) => (
-                  <tr key={d.mes} className="border-t border-neutral-100 dark:border-neutral-800">
-                    <td className="py-1 capitalize text-neutral-600 dark:text-neutral-400">{etiquetaMes(d.mes)}</td>
+                  <tr key={d.mes} className="border-t border-slate-100 dark:border-slate-800">
+                    <td className="py-1 capitalize text-slate-600 dark:text-slate-400">{etiquetaMes(d.mes)}</td>
                     <td className="py-1 text-right tabular-nums">{d.cantidad}</td>
                   </tr>
                 ))}

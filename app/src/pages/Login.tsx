@@ -27,11 +27,12 @@ export function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-neutral-50 px-4 dark:bg-neutral-950">
-      <form onSubmit={ingresar} className="w-full max-w-sm space-y-4 rounded-lg border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-blue-50 via-slate-50 to-sky-100 px-4 dark:from-slate-950 dark:via-slate-950 dark:to-blue-950">
+      <form onSubmit={ingresar} className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-200/80 bg-white p-8 shadow-xl shadow-blue-900/5 dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <p className="text-lg font-bold text-blue-800 dark:text-blue-300">Interkambio</p>
-          <h1 className="text-sm text-neutral-600 dark:text-neutral-400">Sistema de gestión de renovaciones</h1>
+          <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 font-bold text-white shadow-sm">IK</span>
+          <p className="text-xl font-bold text-slate-900 dark:text-white">Interkambio</p>
+          <h1 className="text-sm text-slate-600 dark:text-slate-400">Sistema de gestión de renovaciones</h1>
         </div>
         <Campo etiqueta="Correo">
           <Entrada type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} required />

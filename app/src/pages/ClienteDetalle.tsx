@@ -46,7 +46,7 @@ export function ClienteDetalle() {
 
   return (
     <div className="space-y-4">
-      <nav className="text-sm text-neutral-500">
+      <nav className="text-sm text-slate-500">
         <Link to="/clientes" className="hover:underline">
           Clientes
         </Link>
@@ -54,7 +54,7 @@ export function ClienteDetalle() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">{c.razon_social}</h1>
-          {c.ruc && <p className="text-sm text-neutral-500">RUC {c.ruc}</p>}
+          {c.ruc && <p className="text-sm text-slate-500">RUC {c.ruc}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Boton onClick={() => setModal('servicio')}>+ Servicio</Boton>
@@ -72,25 +72,25 @@ export function ClienteDetalle() {
 
       <Tarjeta className="grid grid-cols-1 gap-4 p-4 text-sm sm:grid-cols-4">
         <div>
-          <p className="text-xs text-neutral-500">Contacto</p>
+          <p className="text-xs text-slate-500">Contacto</p>
           <p>{c.contacto || '—'}</p>
         </div>
         <div>
-          <p className="text-xs text-neutral-500">Correo</p>
+          <p className="text-xs text-slate-500">Correo</p>
           <p>{c.correo ? <a href={`mailto:${c.correo}`} className="text-blue-700 hover:underline dark:text-blue-300">{c.correo}</a> : '—'}</p>
         </div>
         <div>
-          <p className="text-xs text-neutral-500">Teléfono</p>
+          <p className="text-xs text-slate-500">Teléfono</p>
           <p>{c.telefono || '—'}</p>
         </div>
         <div>
-          <p className="text-xs text-neutral-500">Notas</p>
+          <p className="text-xs text-slate-500">Notas</p>
           <p className="whitespace-pre-line">{c.notas || '—'}</p>
         </div>
       </Tarjeta>
 
       <Tarjeta>
-        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
           <h2 className="font-semibold">Servicios ({lista.length})</h2>
           <Boton variante="fantasma" className="text-xs" disabled={!lista.length} onClick={() => exportarServicios(lista, `servicios_${c.razon_social.replace(/[^\w]+/g, '_')}`)}>
             Exportar CSV

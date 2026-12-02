@@ -1,8 +1,11 @@
 @import 'tailwindcss';
 
+/* El modo oscuro se activa con la clase .dark en <html> (ver lib/tema.ts), no con el sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color-scheme: light dark;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
 

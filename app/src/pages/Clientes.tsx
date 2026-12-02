@@ -65,19 +65,19 @@ export function Clientes() {
         {filtrados.length === 0 ? (
           <Vacio>No hay clientes que coincidan.</Vacio>
         ) : (
-          <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtrados.map((c) => {
               const r = resumen.get(c.id)
               return (
                 <li key={c.id}>
-                  <Link to={`/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                  <Link to={`/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{c.razon_social}</p>
-                      <p className="truncate text-xs text-neutral-500">
+                      <p className="truncate text-xs text-slate-500">
                         {[c.ruc && `RUC ${c.ruc}`, c.contacto, c.correo].filter(Boolean).join(' · ') || 'Sin datos de contacto'}
                       </p>
                     </div>
-                    <span className="whitespace-nowrap text-xs text-neutral-500">
+                    <span className="whitespace-nowrap text-xs text-slate-500">
                       {r?.activos ?? 0} {r?.activos === 1 ? 'servicio' : 'servicios'}
                     </span>
                     {r?.peor && r.peor !== 'vigente' && <BadgeNivel nivel={r.peor} />}
