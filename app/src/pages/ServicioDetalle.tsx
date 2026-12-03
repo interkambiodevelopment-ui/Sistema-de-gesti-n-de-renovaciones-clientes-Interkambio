@@ -10,6 +10,8 @@ import { consultas, useConsulta } from '../lib/datos'
 import { formatoFecha, formatoFechaHora } from '../lib/fechas'
 import { formatoMonto } from '../lib/formato'
 import { mensajeError, supabase } from '../lib/supabase'
+import { TIPOS_SERVICIO } from '../lib/tiposServicio'
+import { duracionDe, textoDuracion } from '../lib/duracion'
 import type { AlertaEnviada, Perfil, RegistroAuditoria, Renovacion, ServicioVista } from '../lib/types'
 
 const ETIQUETA_DETALLE: Record<string, string> = {
@@ -20,6 +22,7 @@ const ETIQUETA_DETALLE: Record<string, string> = {
   sla: 'SLA',
   equipos: 'Equipos',
   alcance: 'Alcance',
+  modalidad: 'Modalidad',
 }
 
 const CANAL: Record<AlertaEnviada['canal'], string> = { correo: 'Correo', whatsapp: 'WhatsApp', pantalla: 'Pantalla', manual: 'Manual' }
@@ -194,16 +197,16 @@ export function ServicioDetalle() {
             <Dato etiqueta="Estado">
               <EstadoVencimiento nivel={s.nivel} dias={s.dias_restantes} />
             </Dato>
-            <Dato etiqueta="Vencimiento">{formatoFecha(s.fecha_vencimiento)}</Dato>
-            <Dato etiqueta="Inicio de vigencia">{formatoFecha(s.fecha_inicio)}</Dato>
-            <Dato etiqueta="Periodo">{s.periodo_meses} meses</Dato>
-            <Dato etiqueta="Costo">{formatoMonto(s.costo, s.moneda)}</Dato>
-            <Dato etiqueta="Proveedor">{s.proveedor}</Dato>
-            {s.cantidad != null && <Dato etiqueta={s.tipo === 'antivirus' ? 'Licencias' : 'Equipos cubiertos'}>{s.cantidad}</Dato>}
+            <Dato etiqueta={TIPOS_SERVICIO[s.tipo].vencimiento}>{formatoFecha(s.fecha_vencimiento)}</Dato>
+            <Dato etiqueta={TIPOS_SERVICIO[s.tipo].inicio}>{formatoFecha(s.fecha_inicio)}</Dato>
+            <Dato etiqueta={TIPOS_SERVICIO[s.tipo].periodo}>{textoDuracion(duracionDe(s))}</Dato>
+            <Dato etiqueta={TIPOS_SERVICIO[s.tipo].costo}>{formatoMonto(s.costo, s.moneda)}</Dato>
+            <Dato etiqueta={TIPOS_SERVICIO[s.tipo].proveedor.etiqueta}>{s.proveedor}</Dato>
+            {s.cantidad != null && <Dato etiqueta={TIPOS_SERVICIO[s.tipo].cantidad?.etiqueta ?? 'Cantidad'}>{s.cantidad}</Dato>}
             <Dato etiqueta="Responsable">{s.responsable ?? 'Sin asignar'}</Dato>
             <Dato etiqueta="Gestión">{etiquetaGestion(s.gestion)}</Dato>
             {detalle.map(([k, v]) => (
-              <Dato key={k} etiqueta={ETIQUETA_DETALLE[k] ?? k}>
+              <Dato key={k} etiqueta={TIPOS_SERVICIO[s.tipo].detalle.find((d) => d.clave === k)?.etiqueta ?? ETIQUETA_DETALLE[k] ?? k}>
                 {k === 'clave' ? <ClaveOculta valor={String(v)} /> : <span className="whitespace-pre-line">{String(v)}</span>}
               </Dato>
             ))}

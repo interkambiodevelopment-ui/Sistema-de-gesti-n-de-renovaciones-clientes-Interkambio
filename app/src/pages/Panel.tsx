@@ -121,7 +121,7 @@ export function Panel() {
               ))}
             </div>
           </div>
-          <TablaServicios servicios={conAlerta.slice(0, 10)} onRenovar={setRenovando} />
+          <TablaServicios servicios={conAlerta.slice(0, 10)} onRenovar={setRenovando} onCambio={recargar} />
           {conAlerta.length > 10 && (
             <Link to="/alertas" className="block border-t border-slate-200 px-4 py-2 text-center text-sm text-blue-700 hover:underline dark:border-slate-700 dark:text-blue-300">
               Ver las {conAlerta.length} alertas

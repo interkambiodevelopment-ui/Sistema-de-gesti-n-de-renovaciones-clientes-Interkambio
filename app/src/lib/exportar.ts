@@ -1,3 +1,4 @@
+import { duracionDe, textoDuracion } from './duracion'
 import { etiquetaGestion, etiquetaTipo, NIVELES } from './catalogos'
 import { descargarCsv } from './csv'
 import { formatoFecha, hoyLima } from './fechas'
@@ -13,7 +14,7 @@ export function exportarServicios(servicios: ServicioVista[], nombre = 'servicio
     { titulo: 'Vencimiento', valor: (s) => formatoFecha(s.fecha_vencimiento) },
     { titulo: 'Días restantes', valor: (s) => (s.estado === 'activo' ? s.dias_restantes : '') },
     { titulo: 'Nivel', valor: (s) => NIVELES[s.nivel].etiqueta },
-    { titulo: 'Periodo (meses)', valor: (s) => s.periodo_meses },
+    { titulo: 'Periodo', valor: (s) => textoDuracion(duracionDe(s)) },
     { titulo: 'Costo', valor: (s) => (s.costo != null ? Number(s.costo).toFixed(2) : '') },
     { titulo: 'Moneda', valor: (s) => s.moneda },
     { titulo: 'Cantidad', valor: (s) => s.cantidad },

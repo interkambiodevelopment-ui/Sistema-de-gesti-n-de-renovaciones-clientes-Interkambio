@@ -25,6 +25,12 @@ describe('lectura de valores', () => {
   it('tipo y moneda sin importar mayúsculas ni tildes', () => {
     expect(leerTipo('Dominio')).toBe('dominio')
     expect(leerTipo('INFRAESTRUCTURA')).toBe('infraestructura')
+    expect(leerTipo('Soporte TI presencial / remoto')).toBe('soporte_ti')
+    expect(leerTipo('Consultoría informática')).toBe('consultoria')
+    expect(leerTipo('Configuración firewall')).toBe('firewall')
+    expect(leerTipo('Cableado de red')).toBe('cableado')
+    expect(leerTipo('Auditoría de ciberseguridad')).toBe('auditoria_seguridad')
+    expect(leerTipo('Implementación de VPN')).toBe('vpn')
     expect(leerTipo('Hospedaje')).toBe('hosting')
     expect(leerTipo('impresoras')).toBeNull()
     expect(leerMoneda('Soles')).toBe('PEN')

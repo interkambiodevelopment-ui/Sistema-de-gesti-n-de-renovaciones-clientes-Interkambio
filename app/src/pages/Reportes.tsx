@@ -93,7 +93,7 @@ export function Reportes() {
   const servicios = useConsulta(() =>
     supabase
       .from('servicios')
-      .select('id, cliente_id, tipo, costo, moneda, periodo_meses, estado, fecha_vencimiento, cancelado_en, clientes(razon_social)')
+      .select('id, cliente_id, tipo, costo, moneda, periodo_meses, periodo_dias, estado, fecha_vencimiento, cancelado_en, clientes(razon_social)')
       .returns<(Omit<ServicioReporte, 'cliente'> & { clientes: { razon_social: string } | null })[]>(),
   )
   const renovaciones = useConsulta(() => supabase.from('renovaciones').select('servicio_id, fecha, monto, moneda').returns<RenovacionReporte[]>())

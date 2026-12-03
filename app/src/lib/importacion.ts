@@ -3,6 +3,7 @@
  * Funciones puras: leer la tabla, normalizar valores y validar contra los
  * datos existentes. La pantalla solo muestra el resultado y lo envía.
  */
+import { columnasDuracion, leerDuracion, validarDuracion } from './duracion'
 import { generarCsv } from './csv'
 import type { Cliente, DetalleServicio, Moneda, Perfil, Servicio, TipoServicio } from './types'
 
@@ -31,6 +32,7 @@ type Campo =
   | 'sla'
   | 'equipos'
   | 'alcance'
+  | 'modalidad'
 
 /** Columnas de la plantilla: título visible y otros nombres aceptados. */
 export const COLUMNAS: { campo: Campo; titulo: string; alias: string[]; obligatoria?: boolean }[] = [
@@ -45,7 +47,7 @@ export const COLUMNAS: { campo: Campo; titulo: string; alias: string[]; obligato
   { campo: 'proveedor', titulo: 'Proveedor', alias: ['registrador', 'fabricante'] },
   { campo: 'fecha_inicio', titulo: 'Inicio de vigencia', alias: ['fecha de inicio', 'inicio'] },
   { campo: 'fecha_vencimiento', titulo: 'Vencimiento', alias: ['fecha de vencimiento', 'vence', 'fin de vigencia'] },
-  { campo: 'periodo_meses', titulo: 'Periodo (meses)', alias: ['periodo', 'meses', 'periodo meses'] },
+  { campo: 'periodo_meses', titulo: 'Periodo', alias: ['periodo meses', 'meses', 'duracion', 'se renueva cada'] },
   { campo: 'costo', titulo: 'Costo', alias: ['monto', 'precio', 'costo de renovacion'] },
   { campo: 'moneda', titulo: 'Moneda', alias: [] },
   { campo: 'cantidad', titulo: 'Cantidad', alias: ['licencias', 'equipos cubiertos', 'cantidad de licencias'] },
@@ -56,6 +58,7 @@ export const COLUMNAS: { campo: Campo; titulo: string; alias: string[]; obligato
   { campo: 'sla', titulo: 'SLA', alias: [] },
   { campo: 'equipos', titulo: 'Equipos', alias: ['detalle de equipos'] },
   { campo: 'alcance', titulo: 'Alcance', alias: [] },
+  { campo: 'modalidad', titulo: 'Modalidad', alias: ['presencial o remoto'] },
 ]
 
 /** Campos de detalle que corresponden a cada tipo (igual que el formulario). */
@@ -65,8 +68,14 @@ const DETALLE_POR_TIPO: Record<TipoServicio, (keyof DetalleServicio)[]> = {
   antivirus: ['clave', 'contrato'],
   mantenimiento: ['sla', 'equipos'],
   infraestructura: ['alcance'],
+  soporte_ti: ['modalidad', 'sla', 'contrato'],
+  consultoria: ['alcance', 'contrato'],
+  firewall: ['contrato', 'alcance'],
+  cableado: ['alcance'],
+  auditoria_seguridad: ['alcance', 'contrato'],
+  vpn: ['servidor', 'alcance'],
 }
-const CAMPOS_DETALLE = ['servidor', 'clave', 'contrato', 'sla', 'equipos', 'alcance'] as const satisfies readonly (keyof DetalleServicio & Campo)[]
+const CAMPOS_DETALLE = ['servidor', 'clave', 'contrato', 'sla', 'equipos', 'alcance', 'modalidad'] as const satisfies readonly (keyof DetalleServicio & Campo)[]
 
 /** minúsculas, sin tildes ni signos: "N.º de contrato" → "n de contrato" */
 export function normalizar(texto: string): string {
@@ -234,6 +243,28 @@ const TIPOS_ALIAS: Record<string, TipoServicio> = {
   nube: 'infraestructura',
   redes: 'infraestructura',
   servidores: 'infraestructura',
+  'soporte ti': 'soporte_ti',
+  'soporte ti presencial': 'soporte_ti',
+  'soporte ti remoto': 'soporte_ti',
+  'soporte ti presencial remoto': 'soporte_ti',
+  'soporte tecnico': 'soporte_ti',
+  'soporte_ti': 'soporte_ti',
+  consultoria: 'consultoria',
+  'consultoria informatica': 'consultoria',
+  firewall: 'firewall',
+  'configuracion firewall': 'firewall',
+  'configuracion de firewall': 'firewall',
+  cableado: 'cableado',
+  'cableado de red': 'cableado',
+  'cableado estructurado': 'cableado',
+  auditoria: 'auditoria_seguridad',
+  'auditoria de ciberseguridad': 'auditoria_seguridad',
+  'auditoria ciberseguridad': 'auditoria_seguridad',
+  'auditoria de seguridad': 'auditoria_seguridad',
+  'auditoria_seguridad': 'auditoria_seguridad',
+  vpn: 'vpn',
+  'implementacion de vpn': 'vpn',
+  'implementacion vpn': 'vpn',
 }
 export function leerTipo(c: Celda): TipoServicio | null {
   return TIPOS_ALIAS[normalizar(texto(c))] ?? null
@@ -260,6 +291,7 @@ export interface ServicioImport {
   fecha_inicio: string | null
   fecha_vencimiento: string
   periodo_meses: number
+  periodo_dias: number | null
   costo: number | null
   moneda: Moneda
   cantidad: number | null
@@ -343,9 +375,9 @@ export function validarImportacion(filas: FilaCruda[], ctx: Contexto): Resultado
       const moneda = leerMoneda(v.moneda)
       const costo = leerNumero(v.costo)
       const cantidad = leerNumero(v.cantidad)
-      const periodo = vacia(v.periodo_meses) ? 12 : leerNumero(v.periodo_meses)
+      const periodo = vacia(v.periodo_meses) ? ({ cantidad: 12, unidad: 'meses' } as const) : leerDuracion(texto(v.periodo_meses))
 
-      if (!tipo) errores.push(vacia(v.tipo) ? 'Falta el tipo de servicio.' : `Tipo de servicio no reconocido: "${texto(v.tipo)}". Usa dominio, hosting, antivirus, mantenimiento o infraestructura.`)
+      if (!tipo) errores.push(vacia(v.tipo) ? 'Falta el tipo de servicio.' : `Tipo de servicio no reconocido: "${texto(v.tipo)}". Usa uno de los tipos de la plantilla (por ejemplo dominio, hosting, antivirus, soporte TI, firewall o VPN).`)
       if (!nombre) errores.push('Falta el nombre del servicio.')
       if (!venc) errores.push(vacia(v.fecha_vencimiento) ? 'Falta la fecha de vencimiento.' : `Fecha de vencimiento no válida: "${texto(v.fecha_vencimiento)}" (usa dd/mm/aaaa).`)
       if (!vacia(v.fecha_inicio) && !inicio) errores.push(`Fecha de inicio no válida: "${texto(v.fecha_inicio)}".`)
@@ -353,7 +385,7 @@ export function validarImportacion(filas: FilaCruda[], ctx: Contexto): Resultado
       if (!moneda) errores.push(`Moneda no reconocida: "${texto(v.moneda)}". Usa PEN o USD.`)
       if (!vacia(v.costo) && (costo === null || costo < 0)) errores.push(`Costo no válido: "${texto(v.costo)}".`)
       if (!vacia(v.cantidad) && (cantidad === null || cantidad < 0 || !Number.isInteger(cantidad))) errores.push(`Cantidad no válida: "${texto(v.cantidad)}".`)
-      if (periodo === null || periodo < 1 || periodo > 120 || !Number.isInteger(periodo)) errores.push(`Periodo no válido: "${texto(v.periodo_meses)}" (entre 1 y 120 meses).`)
+      if (!periodo || validarDuracion(periodo)) errores.push(`Periodo no válido: "${texto(v.periodo_meses)}". Escribe por ejemplo 12, "15 días", "6 meses" o "1 año".`)
       if (vacia(v.costo)) avisos.push('Sin costo.')
 
       let responsableId: string | null = null
@@ -390,7 +422,7 @@ export function validarImportacion(filas: FilaCruda[], ctx: Contexto): Resultado
             proveedor: nulo(texto(v.proveedor)),
             fecha_inicio: inicio,
             fecha_vencimiento: venc,
-            periodo_meses: periodo,
+            ...columnasDuracion(periodo),
             costo,
             moneda,
             cantidad,

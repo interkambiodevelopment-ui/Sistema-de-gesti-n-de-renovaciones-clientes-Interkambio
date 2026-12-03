@@ -126,7 +126,7 @@ export function Servicios() {
       </Tarjeta>
 
       <Tarjeta>
-        <TablaServicios servicios={filtrados} onRenovar={setRenovando} />
+        <TablaServicios servicios={filtrados} onRenovar={setRenovando} onCambio={servicios.recargar} />
       </Tarjeta>
 
       <Modal titulo="Nuevo servicio" abierto={nuevo} onCerrar={() => setNuevo(false)} ancho="max-w-3xl">

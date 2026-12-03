@@ -51,6 +51,11 @@ docs/               Esta documentación y la especificación original
 | `20261202000000_alertas_importacion_reportes.sql` | `modo_envio`, `alertas_simuladas`, `revisiones`, `cancelado_en`, `alertas_pendientes()`, `importar_datos()` |
 | `20261202000100_destinatarios_configurables.sql` | `ajustes.destinatarios` y `avisa_a()` |
 | `20261202000200_restringir_rls_auto_enable.sql` | Cierra la función `rls_auto_enable` de Supabase a la API |
+| `20261203000000_nuevos_tipos_servicio.sql` | Nuevos tipos: `soporte_ti`, `consultoria`, `firewall`, `cableado`, `auditoria_seguridad`, `vpn` |
+| `20261203000200_periodo_en_dias.sql` | `servicios.periodo_dias` (duración en días; si tiene valor reemplaza a `periodo_meses`), vista e importación actualizadas |
+| `20261203000100_umbrales_nuevos_tipos.sql` | Umbrales por defecto para los nuevos tipos (va aparte: un valor de enum nuevo no se puede usar en la misma transacción) |
+
+**Agregar otro tipo de servicio:** nueva migración con `alter type public.tipo_servicio add value '…'` y otra con su fila en `configuracion_alertas`; luego el tipo en `app/src/lib/types.ts`, su etiqueta en `catalogos.ts`, sus textos, ejemplos y campos en `app/src/lib/tiposServicio.ts` (`TIPOS_SERVICIO`), en `importacion.ts` (`DETALLE_POR_TIPO` y `TIPOS_ALIAS`) y su nombre en `TIPO` de la función `revision-diaria`.
 
 Todas están aplicadas en el proyecto actual. No volver a ejecutarlas allí.
 
