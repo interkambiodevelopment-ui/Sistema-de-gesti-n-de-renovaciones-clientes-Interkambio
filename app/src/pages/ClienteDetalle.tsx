@@ -96,7 +96,7 @@ export function ClienteDetalle() {
             Exportar CSV
           </Boton>
         </div>
-        <TablaServicios servicios={lista} onRenovar={setRenovando} ocultarCliente />
+        <TablaServicios servicios={lista} onRenovar={setRenovando} onCambio={servicios.recargar} ocultarCliente />
       </Tarjeta>
 
       <Modal titulo="Editar cliente" abierto={modal === 'editar'} onCerrar={() => setModal(null)}>

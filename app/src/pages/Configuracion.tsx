@@ -1,15 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { EnvioAvisos } from '../components/config/EnvioAvisos'
 import { Importacion } from '../components/config/Importacion'
+import { Umbrales } from '../components/config/Umbrales'
 import { AreaTexto, Boton, Campo, Cargando, Encabezado, Entrada, MensajeError, Selector, Tarjeta, Vacio } from '../components/ui'
-import { etiquetaTipo, NIVELES } from '../lib/catalogos'
+import { NIVELES } from '../lib/catalogos'
 import { consultas, useConsulta } from '../lib/datos'
 import { formatoFechaHora } from '../lib/fechas'
 import { VARIABLES_PLANTILLA } from '../lib/plantillas'
 import { mensajeError, supabase } from '../lib/supabase'
-import type { ConfiguracionAlerta, Perfil, PlantillaMensaje, RegistroAuditoria, Rol } from '../lib/types'
+import type { Perfil, PlantillaMensaje, RegistroAuditoria, Rol } from '../lib/types'
 
 type Pestana = 'umbrales' | 'plantillas' | 'usuarios' | 'ajustes' | 'auditoria' | 'importacion'
 
@@ -24,83 +25,6 @@ const PESTANAS: { id: Pestana; etiqueta: string }[] = [
 
 function Guardado({ visible }: { visible: boolean }) {
   return visible ? <span className="text-sm text-green-700 dark:text-green-400">Guardado ✓</span> : null
-}
-
-function Umbrales() {
-  const { datos, error, cargando, recargar } = useConsulta(consultas.configuracion)
-  const [valores, setValores] = useState<Record<string, string[]>>({})
-  const [err, setErr] = useState<string | null>(null)
-  const [ok, setOk] = useState(false)
-
-  useEffect(() => {
-    if (datos) setValores(Object.fromEntries(datos.map((c) => [c.tipo, c.umbrales.map(String)])))
-  }, [datos])
-
-  async function guardar(c: ConfiguracionAlerta) {
-    setErr(null)
-    setOk(false)
-    const umbrales = (valores[c.tipo] ?? []).map(Number)
-    const { error: e } = await supabase.from('configuracion_alertas').update({ umbrales, actualizado_en: new Date().toISOString() }).eq('tipo', c.tipo)
-    if (e) return setErr(mensajeError(e))
-    setOk(true)
-    recargar()
-  }
-
-  if (cargando && !datos) return <Cargando />
-  const niveles = ['por_avisar', 'proximo', 'urgente', 'critico'] as const
-
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        Días antes del vencimiento en que cada servicio pasa a cada nivel. Deben ir de mayor a menor. El nivel <strong>Vencido</strong> siempre empieza el día del vencimiento.
-      </p>
-      <MensajeError mensaje={error ?? err} />
-      <Guardado visible={ok} />
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-slate-500">
-            <tr>
-              <th className="py-2 pr-3 font-medium">Tipo</th>
-              {niveles.map((n) => (
-                <th key={n} className="px-2 py-2 font-medium">
-                  <span className={`rounded-full border px-2 py-0.5 ${NIVELES[n].badge}`}>{NIVELES[n].etiqueta}</span>
-                </th>
-              ))}
-              <th />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {(datos ?? []).map((c) => (
-              <tr key={c.tipo}>
-                <td className="py-2 pr-3 font-medium">{etiquetaTipo(c.tipo)}</td>
-                {niveles.map((n, i) => (
-                  <td key={n} className="px-2 py-2">
-                    <Entrada
-                      type="number"
-                      min={1}
-                      className="w-20"
-                      aria-label={`${etiquetaTipo(c.tipo)} – ${NIVELES[n].etiqueta}`}
-                      value={valores[c.tipo]?.[i] ?? ''}
-                      onChange={(e) => {
-                        const v = [...(valores[c.tipo] ?? [])]
-                        v[i] = e.target.value
-                        setValores({ ...valores, [c.tipo]: v })
-                      }}
-                    />
-                  </td>
-                ))}
-                <td className="py-2 pl-2">
-                  <Boton variante="secundario" className="text-xs" onClick={() => guardar(c)}>
-                    Guardar
-                  </Boton>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
 }
 
 function Plantillas() {

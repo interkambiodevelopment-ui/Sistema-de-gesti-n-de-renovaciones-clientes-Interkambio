@@ -1,5 +1,16 @@
 export type Rol = 'administrador' | 'operador'
-export type TipoServicio = 'dominio' | 'hosting' | 'antivirus' | 'mantenimiento' | 'infraestructura'
+export type TipoServicio =
+  | 'dominio'
+  | 'hosting'
+  | 'antivirus'
+  | 'mantenimiento'
+  | 'infraestructura'
+  | 'soporte_ti'
+  | 'consultoria'
+  | 'firewall'
+  | 'cableado'
+  | 'auditoria_seguridad'
+  | 'vpn'
 export type EstadoServicio = 'activo' | 'cancelado'
 export type EstadoGestion = 'sin_contactar' | 'contactado' | 'cotizado' | 'renovado' | 'no_renovo'
 export type Moneda = 'PEN' | 'USD'
@@ -35,6 +46,8 @@ export interface DetalleServicio {
   sla?: string
   equipos?: string
   alcance?: string
+  /** Soporte TI: presencial, remoto o ambos. */
+  modalidad?: string
 }
 
 export interface Servicio {
@@ -46,6 +59,8 @@ export interface Servicio {
   fecha_inicio: string | null
   fecha_vencimiento: string
   periodo_meses: number
+  /** Si tiene valor, la duración es en días y periodo_meses se ignora. */
+  periodo_dias?: number | null
   costo: number | null
   moneda: Moneda
   cantidad: number | null

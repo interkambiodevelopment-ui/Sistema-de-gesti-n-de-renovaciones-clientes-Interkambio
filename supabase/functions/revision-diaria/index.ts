@@ -33,6 +33,12 @@ const TIPO: Record<string, string> = {
   antivirus: 'antivirus',
   mantenimiento: 'mantenimiento',
   infraestructura: 'infraestructura',
+  soporte_ti: 'soporte TI',
+  consultoria: 'consultoría informática',
+  firewall: 'configuración de firewall',
+  cableado: 'cableado de red',
+  auditoria_seguridad: 'auditoría de ciberseguridad',
+  vpn: 'VPN',
 }
 
 interface Pendiente {

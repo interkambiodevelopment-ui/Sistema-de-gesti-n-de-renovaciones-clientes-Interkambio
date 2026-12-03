@@ -6,6 +6,12 @@ export const TIPOS: { valor: TipoServicio; etiqueta: string }[] = [
   { valor: 'antivirus', etiqueta: 'Antivirus' },
   { valor: 'mantenimiento', etiqueta: 'Mantenimiento' },
   { valor: 'infraestructura', etiqueta: 'Infraestructura' },
+  { valor: 'soporte_ti', etiqueta: 'Soporte TI (presencial / remoto)' },
+  { valor: 'consultoria', etiqueta: 'Consultoría informática' },
+  { valor: 'firewall', etiqueta: 'Configuración de firewall' },
+  { valor: 'cableado', etiqueta: 'Cableado de red' },
+  { valor: 'auditoria_seguridad', etiqueta: 'Auditoría de ciberseguridad' },
+  { valor: 'vpn', etiqueta: 'Implementación de VPN' },
 ]
 
 export const etiquetaTipo = (t: TipoServicio) => TIPOS.find((x) => x.valor === t)?.etiqueta ?? t

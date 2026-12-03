@@ -1,3 +1,4 @@
+import { duracionDe, renovacionesPorAno } from './duracion'
 /** Cálculos de los reportes para gerencia (funciones puras). */
 import { hoyLima, sumarMeses } from './fechas'
 import type { Moneda, TipoServicio } from './types'
@@ -10,6 +11,7 @@ export interface ServicioReporte {
   costo: number | null
   moneda: Moneda
   periodo_meses: number
+  periodo_dias?: number | null
   estado: 'activo' | 'cancelado'
   fecha_vencimiento: string
   cancelado_en: string | null
@@ -78,7 +80,8 @@ export function actividadPorMes(renovaciones: RenovacionReporte[], servicios: Se
 }
 
 /** Costo equivalente a 12 meses: un servicio de S/ 300 cada 3 meses = S/ 1,200 al año. */
-export const anualizado = (s: Pick<ServicioReporte, 'costo' | 'periodo_meses'>) => (s.costo ? (Number(s.costo) * 12) / (s.periodo_meses || 12) : 0)
+export const anualizado = (s: Pick<ServicioReporte, 'costo' | 'periodo_meses' | 'periodo_dias'>) =>
+  s.costo ? Number(s.costo) * renovacionesPorAno(duracionDe({ periodo_meses: s.periodo_meses || 12, periodo_dias: s.periodo_dias })) : 0
 
 export interface FilaAgrupada {
   clave: string

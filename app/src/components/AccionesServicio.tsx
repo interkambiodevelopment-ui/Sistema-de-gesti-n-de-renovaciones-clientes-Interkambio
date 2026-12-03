@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { etiquetaTipo, MONEDAS } from '../lib/catalogos'
+import { duracionDe, sumarDuracion, textoDuracion } from '../lib/duracion'
 import { enlaceCorreo, enlaceWhatsapp, numeroWhatsapp } from '../lib/enlaces'
-import { formatoFecha, sumarMeses } from '../lib/fechas'
+import { formatoFecha } from '../lib/fechas'
 import { aplicarPlantilla } from '../lib/plantillas'
 import { mensajeError, supabase } from '../lib/supabase'
 import type { Moneda, PlantillaMensaje, ServicioVista } from '../lib/types'
@@ -9,7 +10,7 @@ import { AreaTexto, Boton, Campo, Entrada, MensajeError, Selector } from './ui'
 
 /** Renovar en un clic: propone el nuevo vencimiento sumando el periodo (sección 9). */
 export function RenovarForm({ servicio, onListo, onCancelar }: { servicio: ServicioVista; onListo: () => void; onCancelar: () => void }) {
-  const [vencimiento, setVencimiento] = useState(sumarMeses(servicio.fecha_vencimiento, servicio.periodo_meses))
+  const [vencimiento, setVencimiento] = useState(sumarDuracion(servicio.fecha_vencimiento, duracionDe(servicio)))
   const [monto, setMonto] = useState(servicio.costo != null ? String(servicio.costo) : '')
   const [moneda, setMoneda] = useState<Moneda>(servicio.moneda)
   const [nota, setNota] = useState('')
@@ -37,7 +38,7 @@ export function RenovarForm({ servicio, onListo, onCancelar }: { servicio: Servi
       <p className="text-sm text-slate-600 dark:text-slate-400">
         <strong className="text-slate-900 dark:text-slate-100">{servicio.nombre}</strong> · {servicio.cliente}
         <br />
-        Vencimiento actual: {formatoFecha(servicio.fecha_vencimiento)} · Periodo: {servicio.periodo_meses} meses
+        Vencimiento actual: {formatoFecha(servicio.fecha_vencimiento)} · Duración: {textoDuracion(duracionDe(servicio))}
       </p>
       <div className="grid gap-4 sm:grid-cols-3">
         <Campo etiqueta="Nuevo vencimiento" className="sm:col-span-3">
@@ -72,6 +73,15 @@ export function RenovarForm({ servicio, onListo, onCancelar }: { servicio: Servi
   )
 }
 
+const MOTIVOS_RAPIDOS = [
+  'El cliente solicitó la cancelación',
+  'El cliente cambió de proveedor',
+  'El cliente ya no necesita el servicio',
+  'Falta de pago',
+  'Cierre o cese de operaciones del cliente',
+  'Motivo externo (proveedor o fabricante)',
+]
+
 /** Cancelar un servicio indicando el motivo (RF-09). Deja de generar alertas. */
 export function CancelarForm({ servicio, onListo, onCancelar }: { servicio: ServicioVista; onListo: () => void; onCancelar: () => void }) {
   const [motivo, setMotivo] = useState('')
@@ -94,11 +104,36 @@ export function CancelarForm({ servicio, onListo, onCancelar }: { servicio: Serv
   return (
     <form onSubmit={guardar} className="space-y-4">
       <p className="text-sm text-slate-600 dark:text-slate-400">
-        El servicio <strong className="text-slate-900 dark:text-slate-100">{servicio.nombre}</strong> ({etiquetaTipo(servicio.tipo)}) de {servicio.cliente} dejará de generar alertas. El historial se conserva.
+        El servicio <strong className="text-slate-900 dark:text-slate-100">{servicio.nombre}</strong> ({etiquetaTipo(servicio.tipo)}) de {servicio.cliente} dejará de generar alertas
+        y su gestión pasará a «No renovó». El historial se conserva y se puede reactivar desde la ficha del servicio.
       </p>
-      <Campo etiqueta="Motivo">
-        <AreaTexto rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} required placeholder="Ej.: el cliente migró a otro proveedor" />
-      </Campo>
+      <div>
+        <p className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">Motivo</p>
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {MOTIVOS_RAPIDOS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMotivo(m)}
+              className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                motivo === m
+                  ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200'
+                  : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <AreaTexto
+          rows={3}
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          required
+          aria-label="Motivo"
+          placeholder="Elige un motivo o escríbelo. Puedes agregar detalles, por ejemplo: «Pidió cancelar por correo el 03/12»."
+        />
+      </div>
       <MensajeError mensaje={error} />
       <div className="flex justify-end gap-2">
         <Boton variante="secundario" onClick={onCancelar}>

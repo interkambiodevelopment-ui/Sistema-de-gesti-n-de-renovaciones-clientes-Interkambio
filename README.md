@@ -1,10 +1,11 @@
 # Sistema de Gestión de Renovaciones – Interkambio
 
 Sistema web para controlar vencimientos y renovaciones de dominios, hosting, antivirus,
-mantenimiento e infraestructura.
+mantenimiento, infraestructura, soporte TI, consultoría informática, firewall, cableado de red,
+auditoría de ciberseguridad y VPN.
 
-Documentación en [docs/](docs/README.md): estado del proyecto, [manual de uso](docs/manual-de-uso.md),
-[guía técnica](docs/guia-tecnica.md) y la especificación original (PDF).
+Documentación en [docs/](docs/): [manual de uso](docs/manual-de-uso.md),
+[guía técnica](docs/guia-tecnica.md), [bitácora diaria](docs/bitacora/) y la especificación original (PDF).
 
 ## Estructura
 

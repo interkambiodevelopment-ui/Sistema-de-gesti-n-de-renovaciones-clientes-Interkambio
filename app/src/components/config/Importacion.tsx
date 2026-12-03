@@ -120,7 +120,7 @@ export function Importacion() {
       <details className="text-xs text-slate-600 dark:text-slate-400">
         <summary className="cursor-pointer">Formatos aceptados</summary>
         <ul className="mt-1 list-disc space-y-0.5 pl-5">
-          <li>Tipo: dominio, hosting, antivirus, mantenimiento o infraestructura (sin importar mayúsculas o tildes).</li>
+          <li>Tipo: dominio, hosting, antivirus, mantenimiento, infraestructura, soporte TI, consultoría informática, configuración de firewall, cableado de red, auditoría de ciberseguridad o implementación de VPN (sin importar mayúsculas o tildes).</li>
           <li>Fechas: dd/mm/aaaa, aaaa-mm-dd o celdas de fecha de Excel.</li>
           <li>Moneda: PEN/soles o USD/dólares (vacío = PEN). Costos como 1,234.50 o S/ 120.</li>
           <li>Responsable: el correo de un usuario del sistema. Periodo vacío = 12 meses.</li>
