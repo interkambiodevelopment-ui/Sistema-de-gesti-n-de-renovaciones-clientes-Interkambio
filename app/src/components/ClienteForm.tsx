@@ -1,11 +1,11 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { consultas, useConsulta } from '../lib/datos'
-import { correoValido, nombreComparable, revisarDocumento } from '../lib/documentos'
+import { correoValido, nombreComparable, revisarDocumentoComo, tipoDocumentoDe, type TipoDocumento } from '../lib/documentos'
 import { numeroWhatsapp } from '../lib/enlaces'
 import { mensajeError, supabase } from '../lib/supabase'
 import type { Cliente } from '../lib/types'
-import { AreaTexto, Boton, Campo, Entrada, MensajeError } from './ui'
+import { AreaTexto, Boton, Campo, Entrada, MensajeError, Selector } from './ui'
 
 function Seccion({ titulo, descripcion, children }: { titulo: string; descripcion?: string; children: ReactNode }) {
   return (
@@ -36,11 +36,12 @@ export function ClienteForm({ cliente, onGuardado, onCancelar }: { cliente?: Cli
     telefono: cliente?.telefono ?? '',
     notas: cliente?.notas ?? '',
   })
+  const [tipoDoc, setTipoDoc] = useState<TipoDocumento>(tipoDocumentoDe(cliente?.ruc))
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
   const cambiar = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
 
-  const documento = revisarDocumento(f.ruc)
+  const documento = revisarDocumentoComo(tipoDoc, f.ruc)
   const correo = f.correo.trim()
   const whatsapp = numeroWhatsapp(f.telefono)
 
@@ -64,7 +65,7 @@ export function ClienteForm({ cliente, onGuardado, onCancelar }: { cliente?: Cli
     e.preventDefault()
     setError(null)
     if (!f.razon_social.trim()) return setError('Escribe la razón social o el nombre del cliente.')
-    if (documento.estado === 'invalido' && documento.grave) return setError(`RUC o DNI: ${documento.motivo}`)
+    if (documento.estado === 'invalido' && documento.grave) return setError(`${tipoDoc === 'ruc' ? 'RUC' : 'DNI'}: ${documento.motivo}`)
     if (correo && !correoValido(correo)) return setError('El correo no tiene un formato válido (ejemplo: nombre@empresa.pe).')
     if (duplicado?.motivo === 'el mismo RUC o documento') return setError(`Ya existe un cliente con ese RUC o documento: ${duplicado.cliente.razon_social}.`)
 
@@ -102,21 +103,36 @@ export function ClienteForm({ cliente, onGuardado, onCancelar }: { cliente?: Cli
               </Indicacion>
             )}
           </Campo>
-          <Campo etiqueta="RUC o DNI">
-            <Entrada value={f.ruc} onChange={cambiar('ruc')} inputMode="numeric" maxLength={13} placeholder="Ej.: 20123456789" />
+          <Campo etiqueta="Documento">
+            <div className="flex gap-2">
+              <span className="w-24 shrink-0">
+                <Selector value={tipoDoc} onChange={(e) => setTipoDoc(e.target.value as TipoDocumento)} aria-label="Tipo de documento">
+                  <option value="ruc">RUC</option>
+                  <option value="dni">DNI</option>
+                </Selector>
+              </span>
+              <span className="min-w-0 flex-1">
+                <Entrada
+                  value={f.ruc}
+                  onChange={cambiar('ruc')}
+                  inputMode="numeric"
+                  maxLength={tipoDoc === 'ruc' ? 11 : 8}
+                  placeholder={tipoDoc === 'ruc' ? 'Ej.: 20123456789' : 'Ej.: 45678912'}
+                  aria-label={tipoDoc === 'ruc' ? 'Número de RUC' : 'Número de DNI'}
+                />
+              </span>
+            </div>
             {documento.estado === 'ruc' && <Indicacion tono="ok">✓ RUC válido ({documento.tipo})</Indicacion>}
-            {documento.estado === 'dni' && <Indicacion tono="ok">✓ DNI</Indicacion>}
+            {documento.estado === 'dni' && <Indicacion tono="ok">✓ DNI válido</Indicacion>}
             {documento.estado === 'invalido' && <Indicacion tono="aviso">{documento.motivo}</Indicacion>}
-            {documento.estado === 'vacio' && <Indicacion tono="neutro">Opcional. 11 dígitos para RUC u 8 para DNI.</Indicacion>}
           </Campo>
         </div>
       </Seccion>
 
-      <Seccion titulo="Contacto para los avisos" descripcion="A esta persona le llegan los avisos de renovación y los mensajes que envíes desde el sistema.">
+      <Seccion titulo="Contacto para los avisos">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="Persona de contacto" className="sm:col-span-2">
-            <Entrada value={f.contacto} onChange={cambiar('contacto')} placeholder="Ej.: Rosa Huamán – Administración" />
-            <Indicacion tono="neutro">Se usa en el saludo de los mensajes («Hola, Rosa…»).</Indicacion>
+            <Entrada value={f.contacto} onChange={cambiar('contacto')} placeholder="Ej.: Rosa Huamán" />
           </Campo>
           <Campo etiqueta="Correo">
             <Entrada type="email" value={f.correo} onChange={cambiar('correo')} placeholder="Ej.: administracion@empresa.pe" autoComplete="off" />
@@ -124,21 +140,16 @@ export function ClienteForm({ cliente, onGuardado, onCancelar }: { cliente?: Cli
               <Indicacion tono="aviso">Revisa el formato (ejemplo: nombre@empresa.pe).</Indicacion>
             ) : correo ? (
               <Indicacion tono="ok">✓ Recibirá los avisos por correo.</Indicacion>
-            ) : (
-              <Indicacion tono="neutro">Para los avisos automáticos por correo.</Indicacion>
-            )}
+            ) : null}
           </Campo>
           <Campo etiqueta="Celular o teléfono">
             <Entrada type="tel" value={f.telefono} onChange={cambiar('telefono')} placeholder="Ej.: 987 654 321" autoComplete="off" />
-            {f.telefono.trim() ? (
-              whatsapp ? (
+            {f.telefono.trim() &&
+              (whatsapp ? (
                 <Indicacion tono="ok">✓ Se le podrá escribir por WhatsApp (+{whatsapp}).</Indicacion>
               ) : (
                 <Indicacion tono="aviso">No parece un celular: el botón de WhatsApp no estará disponible. Si es de otro país, agrega el código (+57…).</Indicacion>
-              )
-            ) : (
-              <Indicacion tono="neutro">Un celular permite enviarle mensajes por WhatsApp.</Indicacion>
-            )}
+              ))}
           </Campo>
         </div>
         {!correo && !f.telefono.trim() && (

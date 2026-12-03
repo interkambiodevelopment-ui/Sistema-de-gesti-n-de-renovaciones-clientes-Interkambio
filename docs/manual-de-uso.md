@@ -68,7 +68,7 @@ En la ficha de un servicio:
 Lista de clientes con búsqueda. Al abrir uno se ven sus datos de contacto y todos sus servicios. Los datos de contacto (correo y celular) son los que usan los avisos y los botones de correo y WhatsApp: mantenlos actualizados.
 
 Al crear o editar un cliente, el formulario revisa los datos mientras escribes:
-- **RUC o DNI:** indica si es un RUC válido (empresa o persona natural) o un DNI. Si el dígito verificador no coincide, avisa para que lo revises.
+- **Documento:** eliges RUC o DNI y escribes el número. Comprueba que tenga 11 u 8 dígitos e indica si el RUC es de empresa o persona natural. Si el dígito verificador no coincide, avisa para que lo revises.
 - **Correo:** confirma que recibirá los avisos por correo, o pide revisar el formato.
 - **Celular:** indica si se le podrá escribir por WhatsApp. Si es de otro país, agrega el código (+57…).
 - **Duplicados:** si ya existe un cliente con el mismo RUC o el mismo nombre, lo muestra con un enlace. Con el mismo RUC no deja guardar.

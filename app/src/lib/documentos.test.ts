@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { correoValido, nombreComparable, revisarDocumento, rucValido } from './documentos'
+import { correoValido, nombreComparable, revisarDocumento, revisarDocumentoComo, rucValido, tipoDocumentoDe } from './documentos'
 
 describe('documentos', () => {
   it('valida el dígito verificador del RUC', () => {
@@ -15,6 +15,15 @@ describe('documentos', () => {
     // Dígito verificador o prefijo dudosos: solo se avisa, para poder editar datos ya cargados
     expect(revisarDocumento('30100047218')).toMatchObject({ estado: 'invalido', grave: false })
     expect(revisarDocumento('20100047219')).toMatchObject({ estado: 'invalido', grave: false })
+  })
+  it('revisa según el tipo elegido', () => {
+    expect(revisarDocumentoComo('ruc', '20100047218')).toEqual({ estado: 'ruc', tipo: 'empresa' })
+    expect(revisarDocumentoComo('ruc', '12345678')).toMatchObject({ estado: 'invalido', grave: true })
+    expect(revisarDocumentoComo('dni', '12345678')).toEqual({ estado: 'dni' })
+    expect(revisarDocumentoComo('dni', '20100047218')).toMatchObject({ estado: 'invalido', grave: true })
+    expect(tipoDocumentoDe('12345678')).toBe('dni')
+    expect(tipoDocumentoDe('20100047218')).toBe('ruc')
+    expect(tipoDocumentoDe(null)).toBe('ruc')
   })
   it('valida correos', () => {
     expect(correoValido('ana@empresa.pe')).toBe(true)
