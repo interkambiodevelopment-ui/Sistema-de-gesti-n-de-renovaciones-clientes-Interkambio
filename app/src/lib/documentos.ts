@@ -37,6 +37,21 @@ export function revisarDocumento(valor: string): ResultadoDocumento {
   return { estado: 'ruc', tipo }
 }
 
+export type TipoDocumento = 'ruc' | 'dni'
+
+/** Tipo de un documento ya guardado: 8 dígitos es DNI; lo demás, RUC. */
+export const tipoDocumentoDe = (valor: string | null | undefined): TipoDocumento => (valor?.replace(/[\s.-]/g, '').length === 8 ? 'dni' : 'ruc')
+
+/** Revisa el número según el tipo elegido en el formulario. */
+export function revisarDocumentoComo(tipo: TipoDocumento, valor: string): ResultadoDocumento {
+  const d = valor.replace(/[\s.-]/g, '')
+  if (!d) return { estado: 'vacio' }
+  if (!/^\d+$/.test(d)) return { estado: 'invalido', motivo: 'Solo debe tener números.', grave: true }
+  if (tipo === 'dni') return d.length === 8 ? { estado: 'dni' } : { estado: 'invalido', motivo: `El DNI tiene 8 dígitos (escribiste ${d.length}).`, grave: true }
+  if (d.length !== 11) return { estado: 'invalido', motivo: `El RUC tiene 11 dígitos (escribiste ${d.length}).`, grave: true }
+  return revisarDocumento(d)
+}
+
 export const correoValido = (c: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.trim())
 
 /** Para comparar nombres de clientes: sin tildes, mayúsculas, puntos ni "S.A.C.", "E.I.R.L.", etc. */

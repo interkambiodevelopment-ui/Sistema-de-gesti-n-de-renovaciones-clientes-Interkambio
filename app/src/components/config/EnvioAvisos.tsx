@@ -4,6 +4,7 @@ import { useConsulta } from '../../lib/datos'
 import { formatoFecha, formatoFechaHora, hoyLima, sumarDias } from '../../lib/fechas'
 import { mensajeError, supabase } from '../../lib/supabase'
 import type { Ajustes, NivelAviso, Revision, RolDestinatario } from '../../lib/types'
+import { useConfirmar } from '../Confirmar'
 import { AreaTexto, Boton, Entrada, MensajeError, Cargando } from '../ui'
 
 /** Próxima revisión automática: hoy a las 8:00 si aún no pasó (hora de Lima), si no mañana. */
@@ -73,6 +74,7 @@ export function EnvioAvisos() {
   const [err, setErr] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
   const [ejecutando, setEjecutando] = useState(false)
+  const confirmar = useConfirmar()
 
   const d = ajustes.datos
   useEffect(() => {
@@ -257,8 +259,18 @@ export function EnvioAvisos() {
                 <Boton
                   className="text-xs"
                   disabled={!puedeActivar}
-                  onClick={() => {
-                    if (confirm('Desde ahora los avisos se enviarán por correo real. ¿Continuar?')) guardar({ modo_envio: 'correo' }, 'Envío de correos activado.')
+                  onClick={async () => {
+                    const seguro = await confirmar({
+                      titulo: 'Empezar a enviar correos',
+                      mensaje: (
+                        <>
+                          <p>Desde ahora los avisos se enviarán por correo real a los destinatarios marcados en «¿A quién se avisa?».</p>
+                          <p className="mt-2">En la próxima revisión saldrán los avisos pendientes de todos los servicios activos.</p>
+                        </>
+                      ),
+                      aceptar: 'Empezar a enviar',
+                    })
+                    if (seguro) guardar({ modo_envio: 'correo' }, 'Envío de correos activado.')
                   }}
                 >
                   Empezar a enviar correos

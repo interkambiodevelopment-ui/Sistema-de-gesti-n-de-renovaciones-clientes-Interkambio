@@ -1,6 +1,8 @@
 # Manual de uso
 
-Sistema de Gestión de Renovaciones – Interkambio. Actualizado al 2 de diciembre de 2026.
+Sistema de Gestión de Renovaciones – Interkambio. Actualizado al 4 de diciembre de 2026.
+
+Dirección: https://renovaciones.agentedepaz.com
 
 ## 1. Entrar al sistema
 
@@ -48,7 +50,7 @@ La pantalla de inicio muestra:
 ## 4. Servicios
 
 - **Buscar y filtrar:** por texto, cliente, tipo, nivel o estado, responsable, estado de gestión y rango de fechas. Los más urgentes aparecen primero.
-- **Nuevo servicio:** el formulario explica cada tipo y muestra ejemplos en cada campo. La duración se elige con un clic (7 o 15 días; 1, 3 o 6 meses; 1, 2 o 3 años) o con **Otro**, en días o meses, y la fecha de vencimiento se calcula sola. Abajo se ve cuándo llegará el primer aviso. Elige el cliente y el tipo; el formulario pide los datos propios de ese tipo (registrador, servidor, licencias, SLA, alcance…). Indica el vencimiento, el periodo en meses, el costo con su moneda y el responsable (quien recibe los avisos).
+- **Nuevo servicio:** elige el cliente y el tipo; el formulario explica qué se controla en ese tipo y pide sus datos propios (registrador, servidor, licencias, SLA, alcance…), con un ejemplo en cada campo. La duración se elige con un clic (7 o 15 días; 1, 3 o 6 meses; 1, 2 o 3 años) o con **Otro**, en días o meses, y la fecha de vencimiento se calcula sola. Completa el costo con su moneda y el responsable (quien recibe los avisos). Abajo se ve cuándo llegará el primer aviso.
 - **Exportar CSV:** descarga la lista filtrada; abre bien en Excel.
 
 En la ficha de un servicio:
@@ -68,7 +70,7 @@ En la ficha de un servicio:
 Lista de clientes con búsqueda. Al abrir uno se ven sus datos de contacto y todos sus servicios. Los datos de contacto (correo y celular) son los que usan los avisos y los botones de correo y WhatsApp: mantenlos actualizados.
 
 Al crear o editar un cliente, el formulario revisa los datos mientras escribes:
-- **RUC o DNI:** indica si es un RUC válido (empresa o persona natural) o un DNI. Si el dígito verificador no coincide, avisa para que lo revises.
+- **Documento:** eliges RUC o DNI y escribes el número. Comprueba que tenga 11 u 8 dígitos e indica si el RUC es de empresa o persona natural. Si el dígito verificador no coincide, avisa para que lo revises.
 - **Correo:** confirma que recibirá los avisos por correo, o pide revisar el formato.
 - **Celular:** indica si se le podrá escribir por WhatsApp. Si es de otro país, agrega el código (+57…).
 - **Duplicados:** si ya existe un cliente con el mismo RUC o el mismo nombre, lo muestra con un enlace. Con el mismo RUC no deja guardar.
@@ -86,7 +88,7 @@ Las **notas internas** solo las ve el equipo; nunca se envían al cliente.
 
 Elige un periodo y verás:
 
-- Renovaciones registradas, servicios cancelados, tasa de renovación e ingreso recurrente anual.
+- Renovaciones registradas, servicios cancelados, tasa de renovación e ingreso recurrente anual. El ingreso anual lleva el costo de cada servicio a 12 meses (S/ 300 cada 3 meses = S/ 1,200); los servicios con duración en días son trabajos puntuales y cuentan una sola vez.
 - Renovaciones y cancelaciones por mes.
 - Lo que hay por renovar en los próximos 3 meses.
 - Ingreso recurrente por tipo de servicio y los clientes con mayor ingreso recurrente (exportables a CSV).
@@ -108,7 +110,7 @@ Los montos se muestran siempre separados en soles y dólares.
 
 1. **Estado actual:** un aviso indica si los correos se envían (verde) o si está en modo prueba (ámbar), y cuándo es la próxima revisión.
 2. **¿A quién se avisa?:** marca, para cada momento (60, 30, 15 y 7 días antes, y al vencer), si le llega correo al responsable, a los administradores o al cliente. También el resumen diario para administradores (por defecto, lo que vence en 15 días) y correos que reciben copia de cada aviso.
-3. **Activar el envío de correos:** lista de pasos con ✓. Los dos primeros (verificar el dominio en Resend y guardar su clave en Supabase) los hace una sola vez quien administra el dominio. Luego se indica el remitente y se pulsa **Empezar a enviar correos**.
+3. **Activar el envío de correos:** lista de pasos con ✓. Ya está configurado: los avisos salen desde `interkambio@e.agentedepaz.com`. **Volver a modo prueba** deja de enviar correos (útil antes de importar muchos clientes); **Empezar a enviar correos** los reactiva.
 4. **Historial de revisiones:** cada revisión diaria y cuántos avisos generó. **Revisar ahora** ejecuta una revisión en el momento; nunca repite avisos ya registrados.
 
 Pulsa **Guardar cambios** después de modificar destinatarios, resumen, copias o remitente.

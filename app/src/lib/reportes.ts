@@ -79,9 +79,16 @@ export function actividadPorMes(renovaciones: RenovacionReporte[], servicios: Se
   return meses.map((m) => datos.get(m)!)
 }
 
-/** Costo equivalente a 12 meses: un servicio de S/ 300 cada 3 meses = S/ 1,200 al año. */
-export const anualizado = (s: Pick<ServicioReporte, 'costo' | 'periodo_meses' | 'periodo_dias'>) =>
-  s.costo ? Number(s.costo) * renovacionesPorAno(duracionDe({ periodo_meses: s.periodo_meses || 12, periodo_dias: s.periodo_dias })) : 0
+/**
+ * Costo equivalente a 12 meses: un servicio de S/ 300 cada 3 meses = S/ 1,200 al año.
+ * Los servicios por días (mantenimientos, soportes puntuales) son trabajos que no
+ * se repiten de forma fija: cuentan una sola vez, con su costo tal cual.
+ */
+export function anualizado(s: Pick<ServicioReporte, 'costo' | 'periodo_meses' | 'periodo_dias'>): number {
+  if (!s.costo) return 0
+  const duracion = duracionDe({ periodo_meses: s.periodo_meses || 12, periodo_dias: s.periodo_dias })
+  return duracion.unidad === 'dias' ? Number(s.costo) : Number(s.costo) * renovacionesPorAno(duracion)
+}
 
 export interface FilaAgrupada {
   clave: string

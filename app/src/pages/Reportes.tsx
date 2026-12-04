@@ -151,7 +151,7 @@ export function Reportes() {
         <Indicador titulo="Tasa de renovación" detalle="Renovaciones / (renovaciones + cancelados)">
           {resumen.tasaRenovacion === null ? '—' : `${Math.round(resumen.tasaRenovacion * 100)}%`}
         </Indicador>
-        <Indicador titulo="Ingreso recurrente anual" detalle="Servicios activos, costo llevado a 12 meses">
+        <Indicador titulo="Ingreso recurrente anual" detalle="Servicios activos, costo llevado a 12 meses (los de días cuentan una vez)">
           <MontosTexto m={recurrenteTotal} />
         </Indicador>
       </section>

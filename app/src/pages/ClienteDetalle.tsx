@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { RenovarForm } from '../components/AccionesServicio'
 import { ClienteForm } from '../components/ClienteForm'
+import { useConfirmar } from '../components/Confirmar'
 import { ServicioForm } from '../components/ServicioForm'
 import { TablaServicios } from '../components/TablaServicios'
 import { Boton, Cargando, MensajeError, Modal, Tarjeta, Vacio } from '../components/ui'
@@ -28,6 +29,7 @@ export function ClienteDetalle() {
   const [modal, setModal] = useState<'editar' | 'servicio' | null>(null)
   const [renovando, setRenovando] = useState<ServicioVista | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const confirmar = useConfirmar()
 
   const lista = useMemo(() => ordenarPorUrgencia(servicios.datos ?? []), [servicios.datos])
 
@@ -38,7 +40,20 @@ export function ClienteDetalle() {
   async function eliminar() {
     const n = lista.length
     const aviso = n ? `Se eliminarán también sus ${n} servicios y todo su historial.` : ''
-    if (!confirm(`¿Eliminar definitivamente a "${c!.razon_social}"? ${aviso} Esta acción no se puede deshacer.`)) return
+    const seguro = await confirmar({
+      titulo: 'Eliminar cliente',
+      mensaje: (
+        <>
+          <p>
+            ¿Eliminar definitivamente a <strong>{c!.razon_social}</strong>? {aviso}
+          </p>
+          <p className="mt-2">Esta acción no se puede deshacer.</p>
+        </>
+      ),
+      aceptar: 'Eliminar',
+      peligro: true,
+    })
+    if (!seguro) return
     const { error: err } = await supabase.from('clientes').delete().eq('id', c!.id)
     if (err) setError(mensajeError(err))
     else navegar('/clientes')
