@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
+import { ProveedorConfirmar } from './components/Confirmar'
 import { Layout } from './components/Layout'
 import { Cargando } from './components/ui'
 import { supabaseConfigurado } from './lib/supabase'
@@ -64,9 +65,11 @@ export default function App() {
   }
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Rutas />
-      </BrowserRouter>
+      <ProveedorConfirmar>
+        <BrowserRouter>
+          <Rutas />
+        </BrowserRouter>
+      </ProveedorConfirmar>
     </AuthProvider>
   )
 }

@@ -12,7 +12,8 @@ Sistema de Gestión de Renovaciones – Interkambio. Actualizada al 2 de diciemb
 | Tarea diaria | pg_cron: `revision-diaria-8am-lima`, `0 13 * * *` (8:00 Lima) | `supabase/cron/` |
 | Lógica de alertas | Edge Function `revision-diaria` (Deno) | `supabase/functions/revision-diaria/` |
 | Alta de usuarios | Edge Function `crear-usuario` (invitación + rol) | `supabase/functions/crear-usuario/` |
-| Correo | Resend (pendiente de dominio) | Secreto `RESEND_API_KEY` |
+| Correo | Resend, dominio `e.agentedepaz.com` (verificado); remitente `interkambio@e.agentedepaz.com` | Secretos `RESEND_API_KEY` y `APP_URL` |
+| Web publicada | cPanel de agentedepaz.com, subdominio `renovaciones.agentedepaz.com` (AutoSSL) | `app/public/.htaccess` |
 | Exportación e importación | CSV generado en el navegador; lectura de `.xlsx` con `read-excel-file` | `app/src/lib/` |
 
 ```
@@ -29,11 +30,14 @@ app/
                     indicadores, CSV, plantillas, importación, reportes, enlaces
   src/pages/        Panel, Servicios, ServicioDetalle, Clientes, ClienteDetalle,
                     Alertas, Reportes, Configuracion, Login, NuevaClave
-  src/components/   Layout, ui, formularios, config/ (EnvioAvisos, Importacion)
+  src/components/   Layout, ui, Confirmar (ventana de confirmación propia; no se usa
+                    confirm() del navegador), formularios, config/ (EnvioAvisos, Importacion)
+  public/.htaccess  Reglas de Apache para cPanel: HTTPS, rutas a index.html, caché
 supabase/
   migrations/       Esquema completo, en orden (ver §3)
   functions/        Edge Functions
   cron/             Programación de la revisión diaria (plantilla)
+  scripts/          SQL de mantenimiento (borrar_datos_ejemplo.sql)
   seed.sql          Datos de ejemplo con fechas relativas a hoy
   tests/            Prueba de permisos por rol (se revierte sola)
 docs/               Esta documentación y la especificación original
@@ -133,21 +137,26 @@ Es idempotente: ejecutarla varias veces el mismo día no duplica avisos.
 
 ## 6. Tareas de operación
 
-### Activar el envío de correos
-1. Verificar el dominio en Resend (registros SPF y DKIM en el DNS).
-2. Supabase → *Edge Functions → Secrets*: `RESEND_API_KEY` y, cuando la app esté publicada, `APP_URL` (para los enlaces en los correos).
-3. En la app: Configuración → Envío de avisos → remitente del dominio → **Empezar a enviar correos**.
+### Envío de correos (configurado el 4/12/2026)
+1. Dominio `e.agentedepaz.com` verificado en Resend (us-east-1, sin seguimiento de clics ni aperturas). Registros en el Zone Editor del cPanel de agentedepaz.com: TXT `resend._domainkey.e`, CNAME `send.e` y CNAME `rsend.e`. No se usa interkambio.com porque su DNS (`ns1/ns2.interkambio.com`) lo administra un tercero.
+2. Supabase → *Edge Functions → Secrets*: `RESEND_API_KEY` (clave con permiso *Sending access*) y `APP_URL` = `https://renovaciones.agentedepaz.com`, sin barra ni `/**` al final.
+3. En la app: Configuración → Envío de avisos → remitente `Renovaciones Interkambio <interkambio@e.agentedepaz.com>` → **Empezar a enviar correos**.
 
-Al pasar a modo correo, los avisos ya simulados sí se envían (se controlan con `alertas_enviadas`, no con `alertas_simuladas`).
+Al pasar a modo correo, los avisos ya simulados sí se envían (se controlan con `alertas_enviadas`, no con `alertas_simuladas`). Una misma dirección recibe un solo aviso por servicio y umbral: si el correo del cliente coincide con el del responsable, solo sale el aviso interno.
 
-### Publicar la interfaz
-1. Vercel o Netlify con raíz `app/`, comando `npm run build`, carpeta `dist`, y las dos variables `VITE_…`.
-2. Configurar la redirección de rutas a `index.html` (aplicación de una sola página).
-3. Supabase → *Authentication → URL Configuration*: Site URL y Redirect URLs con el dominio publicado (invitaciones y recuperación de contraseña).
-4. Agregar el secreto `APP_URL`.
+### Publicar la interfaz (cPanel)
+1. `cd app && npm run build`. La carpeta `dist` incluye el `.htaccess`.
+2. Comprimir el **contenido** de `dist` (con `.htaccess`) y subirlo con el Administrador de archivos a la carpeta del subdominio `renovaciones.agentedepaz.com`, borrando antes la carpeta `assets` anterior. Extraer reemplazando.
+3. Supabase → *Authentication → URL Configuration*: Site URL `https://renovaciones.agentedepaz.com` y Redirect URL `https://renovaciones.agentedepaz.com/**`.
+
+Los cambios de la interfaz solo se ven en la web después de este paso; subirlos a GitHub no publica nada. Los cambios en `supabase/functions` se despliegan aparte (`supabase functions deploy <nombre>`).
 
 ### Cargar los clientes reales
-Configuración → Importación con la plantilla. Después, eliminar los datos de ejemplo de `seed.sql` (como administrador, desde la interfaz o con SQL).
+1. Poner **Volver a modo prueba** en Envío de avisos, para que la importación no dispare correos de inmediato.
+2. Configuración → Importación con la plantilla.
+3. Revisar en Alertas → Revisión diaria en modo prueba a quién le llegaría cada aviso, corregir datos y volver a activar el envío.
+
+Los datos de ejemplo de `seed.sql` se borraron el 4/12/2026 con `supabase/scripts/borrar_datos_ejemplo.sql`.
 
 ### Revisar la tarea diaria
 ```sql

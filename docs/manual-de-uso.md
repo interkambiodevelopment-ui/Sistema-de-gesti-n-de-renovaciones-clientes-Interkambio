@@ -1,6 +1,8 @@
 # Manual de uso
 
-Sistema de Gestión de Renovaciones – Interkambio. Actualizado al 2 de diciembre de 2026.
+Sistema de Gestión de Renovaciones – Interkambio. Actualizado al 4 de diciembre de 2026.
+
+Dirección: https://renovaciones.agentedepaz.com
 
 ## 1. Entrar al sistema
 
@@ -108,7 +110,7 @@ Los montos se muestran siempre separados en soles y dólares.
 
 1. **Estado actual:** un aviso indica si los correos se envían (verde) o si está en modo prueba (ámbar), y cuándo es la próxima revisión.
 2. **¿A quién se avisa?:** marca, para cada momento (60, 30, 15 y 7 días antes, y al vencer), si le llega correo al responsable, a los administradores o al cliente. También el resumen diario para administradores (por defecto, lo que vence en 15 días) y correos que reciben copia de cada aviso.
-3. **Activar el envío de correos:** lista de pasos con ✓. Los dos primeros (verificar el dominio en Resend y guardar su clave en Supabase) los hace una sola vez quien administra el dominio. Luego se indica el remitente y se pulsa **Empezar a enviar correos**.
+3. **Activar el envío de correos:** lista de pasos con ✓. Ya está configurado: los avisos salen desde `interkambio@e.agentedepaz.com`. **Volver a modo prueba** deja de enviar correos (útil antes de importar muchos clientes); **Empezar a enviar correos** los reactiva.
 4. **Historial de revisiones:** cada revisión diaria y cuántos avisos generó. **Revisar ahora** ejecuta una revisión en el momento; nunca repite avisos ya registrados.
 
 Pulsa **Guardar cambios** después de modificar destinatarios, resumen, copias o remitente.

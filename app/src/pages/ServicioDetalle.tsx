@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { CancelarForm, MensajeSugerido, RenovarForm } from '../components/AccionesServicio'
+import { useConfirmar } from '../components/Confirmar'
 import { ServicioForm } from '../components/ServicioForm'
 import { Boton, Cargando, EstadoVencimiento, MensajeError, Modal, Tarjeta, Vacio } from '../components/ui'
 import { etiquetaGestion, etiquetaTipo, NIVELES, NIVELES_CON_ALERTA } from '../lib/catalogos'
@@ -90,6 +91,7 @@ export function ServicioDetalle() {
 
   const [modal, setModal] = useState<'editar' | 'renovar' | 'cancelar' | 'mensaje' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const confirmar = useConfirmar()
 
   const nombrePerfil = (pid: string | null) => {
     const p = (perfiles.datos ?? []).find((x: Perfil) => x.id === pid)
@@ -118,14 +120,33 @@ export function ServicioDetalle() {
   }
 
   async function eliminar() {
-    if (!confirm(`¿Eliminar definitivamente "${s!.nombre}" y todo su historial? Esta acción no se puede deshacer.`)) return
+    const seguro = await confirmar({
+      titulo: 'Eliminar servicio',
+      mensaje: (
+        <>
+          <p>
+            ¿Eliminar definitivamente <strong>{s!.nombre}</strong> y todo su historial?
+          </p>
+          <p className="mt-2">Esta acción no se puede deshacer. Si el cliente ya no lo quiere, es mejor cancelarlo para conservar el historial.</p>
+        </>
+      ),
+      aceptar: 'Eliminar',
+      peligro: true,
+    })
+    if (!seguro) return
     const { error: err } = await supabase.from('servicios').delete().eq('id', s!.id)
     if (err) setError(mensajeError(err))
     else navegar('/servicios')
   }
 
   async function eliminarRenovacion(r: Renovacion) {
-    if (!confirm('¿Eliminar esta fila del historial? El vencimiento actual del servicio no cambia.')) return
+    const seguro = await confirmar({
+      titulo: 'Eliminar del historial',
+      mensaje: '¿Eliminar esta fila del historial? El vencimiento actual del servicio no cambia.',
+      aceptar: 'Eliminar',
+      peligro: true,
+    })
+    if (!seguro) return
     const { error: err } = await supabase.from('renovaciones').delete().eq('id', r.id)
     if (err) setError(mensajeError(err))
     else renovaciones.recargar()

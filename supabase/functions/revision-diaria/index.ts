@@ -118,7 +118,8 @@ Deno.serve(async (req) => {
   const anon = Deno.env.get('SUPABASE_ANON_KEY')!
   const servicio = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const resendKey = Deno.env.get('RESEND_API_KEY')
-  const appUrl = Deno.env.get('APP_URL')
+  // Tolera errores comunes al escribir el secreto: "/" o "/**" al final, espacios.
+  const appUrl = Deno.env.get('APP_URL')?.trim().replace(/\/\*+$/, '').replace(/\/+$/, '') || undefined
 
   // ¿Quién la dispara? Un usuario con sesión debe ser administrador.
   // Sin sesión de usuario (pg_cron) se permite: la revisión es idempotente.
