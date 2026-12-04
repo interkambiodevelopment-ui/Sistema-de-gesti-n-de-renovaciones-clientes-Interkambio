@@ -50,7 +50,7 @@ La pantalla de inicio muestra:
 ## 4. Servicios
 
 - **Buscar y filtrar:** por texto, cliente, tipo, nivel o estado, responsable, estado de gestión y rango de fechas. Los más urgentes aparecen primero.
-- **Nuevo servicio:** el formulario explica cada tipo y muestra ejemplos en cada campo. La duración se elige con un clic (7 o 15 días; 1, 3 o 6 meses; 1, 2 o 3 años) o con **Otro**, en días o meses, y la fecha de vencimiento se calcula sola. Abajo se ve cuándo llegará el primer aviso. Elige el cliente y el tipo; el formulario pide los datos propios de ese tipo (registrador, servidor, licencias, SLA, alcance…). Indica el vencimiento, el periodo en meses, el costo con su moneda y el responsable (quien recibe los avisos).
+- **Nuevo servicio:** elige el cliente y el tipo; el formulario explica qué se controla en ese tipo y pide sus datos propios (registrador, servidor, licencias, SLA, alcance…), con un ejemplo en cada campo. La duración se elige con un clic (7 o 15 días; 1, 3 o 6 meses; 1, 2 o 3 años) o con **Otro**, en días o meses, y la fecha de vencimiento se calcula sola. Completa el costo con su moneda y el responsable (quien recibe los avisos). Abajo se ve cuándo llegará el primer aviso.
 - **Exportar CSV:** descarga la lista filtrada; abre bien en Excel.
 
 En la ficha de un servicio:
@@ -88,7 +88,7 @@ Las **notas internas** solo las ve el equipo; nunca se envían al cliente.
 
 Elige un periodo y verás:
 
-- Renovaciones registradas, servicios cancelados, tasa de renovación e ingreso recurrente anual.
+- Renovaciones registradas, servicios cancelados, tasa de renovación e ingreso recurrente anual. El ingreso anual lleva el costo de cada servicio a 12 meses (S/ 300 cada 3 meses = S/ 1,200); los servicios con duración en días son trabajos puntuales y cuentan una sola vez.
 - Renovaciones y cancelaciones por mes.
 - Lo que hay por renovar en los próximos 3 meses.
 - Ingreso recurrente por tipo de servicio y los clientes con mayor ingreso recurrente (exportables a CSV).

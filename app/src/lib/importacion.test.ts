@@ -140,6 +140,9 @@ describe('reportes', () => {
 
   it('ingreso recurrente anual y proyección', () => {
     expect(anualizado({ costo: 300, periodo_meses: 3 })).toBe(1200)
+    // Servicios por días: trabajo puntual, cuenta una sola vez
+    expect(anualizado({ costo: 500, periodo_meses: 1, periodo_dias: 7 })).toBe(500)
+    expect(anualizado({ costo: null, periodo_meses: 1, periodo_dias: 7 })).toBe(0)
     const tipo = recurrentePor(servicios, 'tipo')
     expect(tipo.map((f) => [f.clave, f.activos, f.anual.PEN])).toEqual([
       ['hosting', 1, 1200],

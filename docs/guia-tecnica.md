@@ -1,12 +1,12 @@
 # Guía técnica
 
-Sistema de Gestión de Renovaciones – Interkambio. Actualizada al 2 de diciembre de 2026.
+Sistema de Gestión de Renovaciones – Interkambio. Actualizada al 4 de diciembre de 2026.
 
 ## 1. Arquitectura
 
 | Capa | Tecnología | Dónde |
 |---|---|---|
-| Interfaz | React 19 + Vite + Tailwind 4 + TypeScript | `app/` (pendiente de publicar en Vercel o Netlify) |
+| Interfaz | React 19 + Vite + Tailwind 4 + TypeScript | `app/`, publicada en https://renovaciones.agentedepaz.com |
 | Base de datos | Supabase (PostgreSQL) con RLS | Proyecto `interkambio-renovaciones` (`bvvnswsurttouypmztva`, us-east-1), organización “Proyectos” de la cuenta de Interkambio |
 | Usuarios | Supabase Auth (correo y contraseña; registro público desactivado) | — |
 | Tarea diaria | pg_cron: `revision-diaria-8am-lima`, `0 13 * * *` (8:00 Lima) | `supabase/cron/` |
